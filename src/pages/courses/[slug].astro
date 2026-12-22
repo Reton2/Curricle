@@ -1,0 +1,227 @@
+---
+import { and, desc, eq, inArray } from 'drizzle-orm';
+import BaseLayout from '../../layouts/BaseLayout.astro';
+import CourseFrontMatter from '../../components/CourseFrontMatter.astro';
+import WeekFolio from '../../components/WeekFolio.astro';
+import { getCurriculum } from '../../lib/curriculum';
+import type { CheckpointAttempt } from '../../lib/types';
+import { getDb } from '../../db';
+import { activeTimers, checkpointLogs, objectiveProgress, studySessions } from '../../db/schema';
+
+const curriculum = getCurriculum();
+const course = curriculum.courseBySlug.get(Astro.params.slug ?? '');
+
+if (!course) {
+  return new Response('Course not found', { status: 404 });
+}
+
+const rows = await getDb()
+  .select()
+  .from(objectiveProgress)
+  .where(
+    and(
+      eq(objectiveProgress.programId, curriculum.program.id),
+      eq(objectiveProgress.courseId, course.id)
+    )
+  );
+
+const progressMap = new Map(rows.map((r) => [r.objectiveId, r]));
+const allObjectives = course.weeks.flatMap((w) => w.objectives);
+const objectiveIds = allObjectives.map((o) => o.id);
+
+const courseCheckpointRows =
+  objectiveIds.length > 0
+    ? await getDb()
+        .select()
+        .from(checkpointLogs)
+        .where(
+          and(
+            eq(checkpointLogs.programId, curriculum.program.id),
+            inArray(checkpointLogs.objectiveId, objectiveIds)
+          )
+        )
+        .orderBy(desc(checkpointLogs.loggedAt), desc(checkpointLogs.id))
+    : [];
+
+const checkpointMap = new Map<string, CheckpointAttempt[]>();
+for (const row of courseCheckpointRows) {
+  const list = checkpointMap.get(row.objectiveId) ?? [];
+  list.push({
+    id: row.id,
+    passed: Boolean(row.passed),
+    reflection: row.reflection,
+    loggedAt: row.loggedAt instanceof Date ? row.loggedAt.toISOString() : String(row.loggedAt),
+  });
+  checkpointMap.set(row.objectiveId, list);
+}
+
+const [courseSessionRows, courseTimerRows] = await Promise.all([
+  getDb()
+    .select()
+    .from(studySessions)
+    .where(
+      and(eq(studySessions.programId, curriculum.program.id), eq(studySessions.courseId, course.id))
+    ),
+  getDb()
+    .select()
+    .from(activeTimers)
+    .where(
+      and(eq(activeTimers.programId, curriculum.program.id), eq(activeTimers.courseId, course.id))
+    ),
+]);
+
+const lessonMinutesMap = new Map<string, number>();
+for (const s of courseSessionRows) {
+  lessonMinutesMap.set(s.lessonId, (lessonMinutesMap.get(s.lessonId) ?? 0) + s.minutes);
+}
+
+const activeTimerMap = new Map<string, string>();
+for (const t of courseTimerRows) {
+  activeTimerMap.set(
+    t.lessonId,
+    t.startedAt instanceof Date ? t.startedAt.toISOString() : String(t.startedAt)
+  );
+}
+
+const doneCount = allObjectives.filter((o) => progressMap.get(o.id)?.status === 'done').length;
+const pct = allObjectives.length ? Math.round((doneCount / allObjectives.length) * 100) : 0;
+const initialDoneIds = allObjectives
+  .filter((o) => progressMap.get(o.id)?.status === 'done')
+  .map((o) => o.id);
+
+// Auto-focus priority: in_progress > review > todo; stay at top if all todo or all done
+const statuses = allObjectives.map((o) => progressMap.get(o.id)?.status ?? 'todo');
+const allTodo = statuses.every((s) => s === 'todo');
+const allDone = statuses.every((s) => s === 'done');
+let focusLessonId: string | null = null;
+if (!allTodo && !allDone) {
+  for (const priority of ['in_progress', 'review', 'todo'] as const) {
+    const idx = statuses.indexOf(priority);
+    if (idx !== -1) {
+      focusLessonId = allObjectives[idx].id;
+      break;
+    }
+  }
+}
+---
+
+<BaseLayout title={course.title}>
+  <div class="mx-auto max-w-4xl space-y-8">
+    <CourseFrontMatter
+      course={course}
+      curriculum={curriculum}
+      doneCount={doneCount}
+      totalCount={allObjectives.length}
+      pct={pct}
+    />
+
+    <section class="space-y-8">
+      {course.weeks.map((w) => (
+        <WeekFolio
+          courseId={course.id}
+          week={w}
+          curriculum={curriculum}
+          progressMap={progressMap}
+          checkpointMap={checkpointMap}
+          lessonMinutesMap={lessonMinutesMap}
+          activeTimerMap={activeTimerMap}
+        />
+      ))}
+    </section>
+
+    <section class="rounded-sm border-4 border-double border-[var(--rule-strong)] bg-[var(--surface)] p-6 text-center">
+      <p class="small-caps font-serif text-sm font-bold text-[var(--accent)]">
+        Course Capstone Deliverable
+      </p>
+      <h2 class="mt-1.5 font-serif text-xl font-bold tracking-tight text-[var(--ink)]">
+        {course.capstone.title}
+      </h2>
+      <p class="mx-auto mt-2 max-w-2xl font-serif text-sm leading-relaxed text-[var(--ink-muted)] italic">
+        {course.capstone.deliverable}
+      </p>
+    </section>
+  </div>
+
+  <script
+    is:inline
+    define:vars={{
+      courseId: course.id,
+      totalCount: allObjectives.length,
+      initialDoneIds,
+      focusLessonId,
+    }}
+  >
+    (() => {
+      const doneSet = new Set(initialDoneIds);
+      const labelEl = document.getElementById('course-progress-label');
+      const barEl = document.getElementById('course-progress-bar');
+
+      if (focusLessonId && !window.location.hash) {
+        const targetCard = document.querySelector(
+          `.lesson-card[data-lesson-id="${CSS.escape(focusLessonId)}"]`
+        );
+        if (targetCard) {
+          requestAnimationFrame(() => {
+            targetCard.scrollIntoView({ behavior: 'smooth', block: 'start' });
+          });
+        }
+      }
+
+      function setCardOpen(card, open) {
+        const body = card.querySelector('[data-lesson-body]');
+        const caret = card.querySelector('[data-lesson-caret]');
+        const toggles = card.querySelectorAll('[data-lesson-toggle]');
+        if (body) body.classList.toggle('hidden', !open);
+        if (caret) caret.textContent = open ? '▾' : '▸';
+        toggles.forEach((btn) => btn.setAttribute('aria-expanded', open ? 'true' : 'false'));
+      }
+
+      document.querySelectorAll('[data-lesson-toggle]').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const card = btn.closest('.lesson-card');
+          if (!card) return;
+          const body = card.querySelector('[data-lesson-body]');
+          if (!body) return;
+          setCardOpen(card, body.classList.contains('hidden'));
+        });
+      });
+
+      window.addEventListener('curricle:progress-updated', (e) => {
+        const detail = e.detail;
+        if (!detail || detail.courseId !== courseId) return;
+        if (detail.status === 'done') {
+          doneSet.add(detail.objectiveId);
+        } else {
+          doneSet.delete(detail.objectiveId);
+        }
+        const done = doneSet.size;
+        const nextPct = totalCount ? Math.round((done / totalCount) * 100) : 0;
+        if (labelEl) labelEl.textContent = `${done}/${totalCount} done (${nextPct}%)`;
+        if (barEl) barEl.style.width = `${nextPct}%`;
+
+        const card = document.querySelector(
+          `.lesson-card[data-lesson-id="${CSS.escape(detail.objectiveId)}"]`
+        );
+        if (card) {
+          setCardOpen(card, detail.status !== 'done');
+          const node = card.querySelector('[data-ledger-node]');
+          if (node) {
+            const symbols = { done: '✓', in_progress: '◐', review: '!', todo: '○' };
+            const base =
+              'absolute top-5 left-4 z-10 flex h-6 w-6 items-center justify-center rounded-full border font-mono text-xs font-bold transition-colors sm:top-6 sm:left-5 ';
+            const styles = {
+              done: 'border-[var(--accent)] bg-[var(--accent)] text-white',
+              in_progress:
+                'border-amber-600 bg-[var(--surface)] text-amber-700 dark:text-amber-400',
+              review: 'border-rose-600 bg-[var(--surface)] text-rose-700 dark:text-rose-400',
+              todo: 'border-[var(--rule-strong)] bg-[var(--surface)] text-[var(--ink-subtle)]',
+            };
+            node.textContent = symbols[detail.status] || '○';
+            node.className = base + (styles[detail.status] || styles.todo);
+            node.setAttribute('title', `Status: ${detail.status}`);
+          }
+        }
+      });
+    })();
+  </script>
+</BaseLayout>

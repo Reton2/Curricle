@@ -1,0 +1,187 @@
+@import 'tailwindcss';
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --font-serif: 'Iowan Old Style', 'Palatino Linotype', Palatino, Georgia, 'Times New Roman', serif;
+}
+
+@layer base {
+  :root {
+    color-scheme: light;
+    --paper: #faf7f2;
+    --surface: #fffdf9;
+    --surface-muted: #f2ede3;
+    --ink: #1c1917;
+    --ink-muted: #57534e;
+    --ink-subtle: #8c857b;
+    --rule: #e4ddd0;
+    --rule-strong: #cfc5b4;
+    --accent: #1f513f;
+    --accent-hover: #173e30;
+    --accent-soft: #eaf3ef;
+    --stamp-blue: #1d4ed8;
+  }
+
+  html.dark {
+    color-scheme: dark;
+    --paper: #141210;
+    --surface: #1b1916;
+    --surface-muted: #24211d;
+    --ink: #ede8df;
+    --ink-muted: #a8a095;
+    --ink-subtle: #787168;
+    --rule: #2e2a25;
+    --rule-strong: #423c35;
+    --accent: #4d9e7e;
+    --accent-hover: #60b493;
+    --accent-soft: #162a22;
+    --stamp-blue: #60a5fa;
+  }
+
+  body {
+    position: relative;
+    background-color: var(--paper);
+    color: var(--ink);
+    font-feature-settings: 'cv02', 'cv03', 'cv04', 'cv11';
+  }
+
+  /* Subtle tactile paper grain (inline SVG, zero external requests) */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    z-index: 50;
+    pointer-events: none;
+    opacity: 0.03;
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.85' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)'/%3E%3C/svg%3E");
+  }
+
+  html.dark body::before {
+    opacity: 0.025;
+  }
+
+  .katex {
+    font-size: 1.02em;
+  }
+
+  .katex-display {
+    overflow-x: auto;
+    overflow-y: hidden;
+    padding-block: 0.25rem;
+  }
+}
+
+.editorial-rule {
+  border-bottom: 1px solid var(--rule-strong);
+  box-shadow:
+    0 3px 0 -2px var(--paper),
+    0 4px 0 -2px var(--rule);
+}
+
+.heading-double {
+  display: inline-block;
+  padding-bottom: 0.2rem;
+  border-bottom: 4px double var(--accent);
+}
+
+.small-caps {
+  font-variant-caps: all-small-caps;
+  letter-spacing: 0.09em;
+}
+
+/* Archival blue rubber-stamp mark for completed courses */
+.ink-stamp {
+  display: inline-block;
+  padding: 0.12rem 0.45rem;
+  border: 2px double var(--stamp-blue);
+  border-radius: 2px;
+  color: var(--stamp-blue);
+  font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
+  font-size: 10px;
+  font-weight: 700;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  transform: rotate(-3deg);
+  opacity: 0.88;
+}
+
+/* Removable graphite pencil mark for in-progress / review notes */
+.pencil-mark {
+  font-family: var(--font-serif);
+  font-style: italic;
+  text-decoration: underline;
+  text-decoration-style: dashed;
+  text-underline-offset: 3px;
+}
+
+/* Ribbon bookmark notch */
+.bookmark-ribbon {
+  clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 76%, 0 100%);
+}
+
+/* Rising / setting sun & moon inside the Curricle logo emblem */
+.logo-celestial {
+  position: absolute;
+  top: 7px;
+  left: 52%;
+  width: 14px;
+  height: 14px;
+  pointer-events: none;
+  transition:
+    transform 650ms cubic-bezier(0.34, 1.35, 0.64, 1),
+    opacity 420ms ease;
+}
+
+.logo-sun {
+  transform: translate(-50%, 0) scale(1) rotate(0deg);
+  opacity: 1;
+}
+
+html.dark .logo-sun {
+  transform: translate(12px, 26px) scale(0.45) rotate(65deg);
+  opacity: 0;
+}
+
+.logo-moon {
+  transform: translate(-24px, 26px) scale(0.45) rotate(-45deg);
+  opacity: 0;
+}
+
+html.dark .logo-moon {
+  transform: translate(-50%, 0) scale(1) rotate(0deg);
+  opacity: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .logo-celestial {
+    transition: opacity 150ms ease;
+  }
+}
+
+@media print {
+  body::before,
+  header,
+  footer,
+  .no-print {
+    display: none !important;
+  }
+
+  body {
+    background: #ffffff !important;
+    color: #000000 !important;
+  }
+
+  main {
+    max-width: 100% !important;
+    padding: 0 !important;
+  }
+
+  article,
+  section,
+  header {
+    break-inside: avoid;
+    box-shadow: none !important;
+    border-color: #d1d5db !important;
+  }
+}

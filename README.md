@@ -1,0 +1,97 @@
+<p align="center">
+  <img src="docs/logo.png" alt="Curricle logo" width="110" />
+</p>
+
+<h1 align="center">Curricle</h1>
+
+<p align="center">Curriculum as code. A self-hosted study tracker driven by YAML files.</p>
+
+Write your syllabus in YAML — courses, weeks, lessons, readings, exercises, and checkpoints — mount the directory into Docker, and get a web UI to track lesson status, mastery confidence, checkpoint attempts, and study hours.
+
+![Curricle Dashboard](docs/dash.png)
+
+## What it does
+
+- Reads a `program.yaml` manifest and `courses/*.yaml` files from a mounted folder (no web admin, no database seeding).
+- Tracks per-lesson status (`todo`, `in_progress`, `done`, `review`), 1–5 confidence ratings, and checkpoint reflections.
+- Logs study sessions with a 4-week habit chart, date-range filtering, and inline edit/delete.
+- Organizes courses into active plans, `Ongoing`, `Completed`, and `Needs Review` views with prerequisite status badges.
+- Indexes all referenced books, papers, open courses, and videos into a searchable `/library` filtered by course or resource type.
+- Renders inline (`$...$`) and block (`$$...$$`) LaTeX via KaTeX.
+- Validates schemas, hour totals, resource references, and prerequisite DAG cycles via CLI before you deploy.
+- Includes light/dark mode and a print stylesheet for weekly checklists.
+
+## Quickstart
+
+Requires [Docker](https://docs.docker.com/get-docker/).
+
+```bash
+git clone https://github.com/<your-handle>/curricle.git
+cd curricle
+cp .env.example .env
+docker compose up --build
+```
+
+Open `http://localhost:4321`. It ships with a sample 3-course curriculum and stores progress in a SQLite file inside the `curricle_data` Docker volume.
+
+## Using your own curriculum
+
+Put a `program.yaml` and a `courses/` directory anywhere on your machine:
+
+```text
+my-curriculum/
+├── program.yaml
+└── courses/
+    ├── math-101.yaml
+    └── prob-201.yaml
+```
+
+Check [`examples/sample-curriculum/`](examples/sample-curriculum/) for a full working example (including `lessons`, `estimated_hours`, prerequisites, and KaTeX).
+
+Validate your YAML before mounting it:
+
+```bash
+npm run validate -- /path/to/my-curriculum
+```
+
+Point `CURRICULUM_PATH` in `.env` at your folder and restart:
+
+```bash
+CURRICULUM_PATH=/path/to/my-curriculum
+docker compose up -d
+```
+
+## Configuration
+
+| Variable | Default | Description |
+| --- | --- | --- |
+| `DATABASE_URL` | `file:/data/db/curricle.db` | SQLite / libSQL file URL (`file:./data/curricle.db` outside Docker) |
+| `CURRICULUM_PATH` | `./examples/sample-curriculum` | Host directory mounted read-only to `/data/curriculum` |
+| `CURRICULUM_DIR` | `./examples/sample-curriculum` | Directory read by the app process |
+| `APP_PORT` | `4321` | Host port exposed by Docker Compose |
+
+See [`docker-compose.homelab.yaml`](docker-compose.homelab.yaml) for a Traefik + Authelia deployment template.
+
+## Local development
+
+Requires Node.js 22.23.4+.
+
+```bash
+npm install
+npm run db:migrate
+npm run dev
+```
+
+| Command | Description |
+| --- | --- |
+| `npm run dev` | Start dev server |
+| `npm run test` | Run Vitest suite |
+| `npm run check` | Typecheck with `astro check` |
+| `npm run validate -- <dir>` | Validate a curriculum directory |
+| `npm run db:generate` | Generate Drizzle SQLite migrations |
+| `npm run db:migrate` | Apply migrations |
+| `npm run build` | Build production server |
+
+## License
+
+[MIT](LICENSE)

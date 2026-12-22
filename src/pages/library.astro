@@ -1,0 +1,41 @@
+---
+import BaseLayout from '../layouts/BaseLayout.astro';
+import ResourceLibrary from '../components/ResourceLibrary';
+import { getCurriculum, getResourcePriority } from '../lib/curriculum';
+
+const curriculum = getCurriculum();
+const { taxonomies } = curriculum.program;
+
+const sortedResources = Object.entries(curriculum.resources)
+  .sort(([, a], [, b]) => getResourcePriority(a, taxonomies) - getResourcePriority(b, taxonomies))
+  .map(([id, res]) => ({
+    id,
+    kind: res.kind,
+    kindLabel: taxonomies.resource_kinds[res.kind].label,
+    title: res.title,
+    authors: res.authors,
+    edition: res.edition,
+    institution: res.institution,
+    url: res.url,
+    usedIn: curriculum.resourceUsage.get(id) ?? [],
+  }));
+
+const kindsInUse = Array.from(new Set(sortedResources.map((r) => r.kind))).map((id) => ({
+  id,
+  label: taxonomies.resource_kinds[id].label,
+}));
+
+const courseOptions = curriculum.courses.map((c) => ({
+  id: c.id,
+  title: c.title,
+}));
+---
+
+<BaseLayout title="Resource Library">
+  <ResourceLibrary
+    client:load
+    resources={sortedResources}
+    kinds={kindsInUse}
+    courses={courseOptions}
+  />
+</BaseLayout>

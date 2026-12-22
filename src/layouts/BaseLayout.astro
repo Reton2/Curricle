@@ -1,0 +1,198 @@
+---
+import '../styles/global.css';
+import 'katex/dist/katex.min.css';
+import SessionLoggerModal from '../components/SessionLoggerModal';
+import { getCurriculum } from '../lib/curriculum';
+
+interface Props {
+  title: string;
+}
+
+const { title } = Astro.props;
+const { program, courses } = getCurriculum();
+const pathname = Astro.url.pathname;
+const isLibrary = pathname.startsWith('/library');
+
+const courseOptions = courses.map((c) => ({
+  id: c.id,
+  title: c.title,
+  lessons: c.weeks.flatMap((w) => w.objectives.map((o) => ({ id: o.id, title: o.title }))),
+}));
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon.png" media="(prefers-color-scheme: light)" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/favicon-dark.png"
+      media="(prefers-color-scheme: dark)"
+    />
+    <title>{title} · {program.title}</title>
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('curricle-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch {
+          // Ignore storage errors in private browsing modes
+        }
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col antialiased transition-colors">
+    <header class="sticky top-0 z-30 border-b border-[var(--rule-strong)] bg-[var(--paper)]/95 backdrop-blur-md">
+      <div class="mx-auto grid h-20 max-w-6xl grid-cols-3 items-center gap-3 px-4 sm:px-6">
+        {/* Left: Program Title */}
+        <div class="flex min-w-0 items-center">
+          <a
+            href="/"
+            class="truncate font-serif text-sm font-semibold tracking-tight text-[var(--ink)] transition hover:text-[var(--accent)] sm:text-base"
+          >
+            {program.title}
+          </a>
+        </div>
+
+        {/* Center: Logo Centered Vertically & Horizontally */}
+        <div class="flex items-center justify-center">
+          <a
+            href="/"
+            aria-label="Dashboard"
+            title="Dashboard"
+            class="relative inline-flex h-15 w-15 items-center justify-center overflow-hidden rounded-full transition hover:opacity-85"
+          >
+            {/* Warm Yellow Sun (rises in light mode, sets in dark mode) */}
+            <svg class="logo-celestial logo-sun" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="12" cy="12" r="5" fill="#F59E0B" />
+              <path
+                d="M12 2.5v2.2M12 19.3v2.2M4.9 4.9l1.6 1.6M17.5 17.5l1.6 1.6M2.5 12h2.2M19.3 12h2.2M4.9 19.1l1.6-1.6M17.5 6.5l1.6-1.6"
+                stroke="#FBBF24"
+                stroke-width="2"
+                stroke-linecap="round"
+              />
+            </svg>
+
+            {/* Silver Crescent Moon (rises in dark mode, sets in light mode) */}
+            <svg
+              class="logo-celestial logo-moon drop-shadow-[0_0_3px_rgba(226,232,240,0.45)]"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <path
+                d="M15.5 3.8a7.8 7.8 0 1 0 5.7 13.1A8.4 8.4 0 0 1 15.5 3.8Z"
+                fill="#E2E8F0"
+                stroke="#CBD5E1"
+                stroke-width="1"
+              />
+            </svg>
+
+            <img
+              src="/logo.png"
+              alt="Curricle"
+              width="60"
+              height="60"
+              class="relative z-10 h-15 w-15 object-contain transition dark:brightness-110 dark:invert"
+            />
+          </a>
+        </div>
+
+        {/* Right: Library, Log Session (+), Theme Toggle */}
+        <nav class="flex items-center justify-end gap-1.5 sm:gap-2">
+          <a
+            href="/library"
+            aria-label="Resource Library"
+            title="Resource Library"
+            class={`inline-flex h-8 w-8 items-center justify-center rounded-md border transition ${
+              isLibrary
+                ? 'border-[var(--accent)] bg-[var(--accent)] text-white'
+                : 'border-[var(--rule-strong)] bg-[var(--surface)] text-[var(--ink-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]'
+            }`}
+          >
+            <svg
+              class="h-4 w-4"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M4 19.5v-15A2.5 2.5 0 0 1 6.5 2H19a1 1 0 0 1 1 1v18a1 1 0 0 1-1 1H6.5a1 1 0 0 1 0-5H20"></path>
+            </svg>
+          </a>
+
+          <SessionLoggerModal client:load courses={courseOptions} />
+
+          <button
+            id="theme-toggle"
+            type="button"
+            aria-label="Toggle color theme"
+            title="Toggle color theme"
+            class="inline-flex h-8 w-8 cursor-pointer items-center justify-center rounded-md border border-[var(--rule-strong)] bg-[var(--surface)] text-[var(--ink-muted)] transition hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]"
+          >
+            <svg
+              class="hidden h-4 w-4 dark:block"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <circle cx="12" cy="12" r="4"></circle>
+              <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+            </svg>
+            <svg
+              class="block h-4 w-4 dark:hidden"
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              stroke-width="2"
+              stroke-linecap="round"
+              stroke-linejoin="round"
+              aria-hidden="true"
+            >
+              <path d="M12 3a6 6 0 0 0 9 9 9 9 0 1 1-9-9Z"></path>
+            </svg>
+          </button>
+        </nav>
+      </div>
+    </header>
+
+    <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <slot />
+    </main>
+
+    <footer class="border-t border-[var(--rule)] py-6 text-xs text-[var(--ink-muted)]">
+      <div class="mx-auto flex max-w-6xl items-center justify-between px-4 sm:px-6">
+        <span class="font-serif italic">Powered by Curricle</span>
+        <span class="font-mono text-[11px]">Updated {program.updated}</span>
+      </div>
+    </footer>
+
+    <script is:inline>
+      (() => {
+        const btn = document.getElementById('theme-toggle');
+        if (!btn) return;
+        btn.addEventListener('click', () => {
+          const isDark = document.documentElement.classList.toggle('dark');
+          try {
+            localStorage.setItem('curricle-theme', isDark ? 'dark' : 'light');
+          } catch {
+            // Ignore storage errors in private browsing modes
+          }
+        });
+      })();
+    </script>
+  </body>
+</html>

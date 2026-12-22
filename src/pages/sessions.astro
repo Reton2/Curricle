@@ -1,0 +1,50 @@
+---
+import { desc, eq } from 'drizzle-orm';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import SessionsManager from '../components/SessionsManager';
+import { getCurriculum } from '../lib/curriculum';
+import { getDb } from '../db';
+import { studySessions } from '../db/schema';
+
+const { program, courses } = getCurriculum();
+const rows = await getDb()
+  .select()
+  .from(studySessions)
+  .where(eq(studySessions.programId, program.id))
+  .orderBy(desc(studySessions.sessionDate), desc(studySessions.id));
+
+const initialSessions = rows.map((r) => ({
+  id: r.id,
+  courseId: r.courseId,
+  lessonId: r.lessonId,
+  minutes: r.minutes,
+  sessionDate: r.sessionDate,
+  notes: r.notes,
+}));
+
+const courseOptions = courses.map((c) => ({
+  id: c.id,
+  title: c.title,
+  lessons: c.weeks.flatMap((w) => w.objectives.map((o) => ({ id: o.id, title: o.title }))),
+}));
+---
+
+<BaseLayout title="Sessions">
+  <div class="space-y-6">
+    <div class="editorial-rule pb-5">
+      <h1 class="heading-double font-serif text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
+        Study Sessions
+      </h1>
+      <p class="mt-1.5 text-sm text-[var(--ink-muted)]">
+        Review, edit, or delete logged study sessions.
+      </p>
+    </div>
+
+    <SessionsManager
+      client:load
+      courses={courseOptions}
+      initialSessions={initialSessions}
+      weeklyTargetHours={program.weekly_hour_target}
+    />
+  </div>
+</BaseLayout>

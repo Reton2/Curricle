@@ -1,0 +1,193 @@
+---
+import { eq } from 'drizzle-orm';
+import BaseLayout from '../layouts/BaseLayout.astro';
+import CourseGrid from '../components/CourseGrid';
+import { getCurriculum } from '../lib/curriculum';
+import { getDb } from '../db';
+import { objectiveProgress } from '../db/schema';
+
+const curriculum = getCurriculum();
+const { program, courses } = curriculum;
+const db = getDb();
+
+const progressRows = await db
+  .select()
+  .from(objectiveProgress)
+  .where(eq(objectiveProgress.programId, program.id));
+
+const statusByObj = new Map(progressRows.map((r) => [r.objectiveId, r.status]));
+const doneSet = new Set(progressRows.filter((r) => r.status === 'done').map((r) => r.objectiveId));
+const inProgressSet = new Set(
+  progressRows.filter((r) => r.status === 'in_progress').map((r) => r.objectiveId)
+);
+const reviewSet = new Set(
+  progressRows.filter((r) => r.status === 'review').map((r) => r.objectiveId)
+);
+
+const totalProgramHours = courses.reduce((s, c) => s + c.total_hours, 0);
+const reviewCount = progressRows.filter((r) => r.status === 'review').length;
+
+// Determine completion, in-progress, and review counts per course
+const courseCompletion = new Map<
+  string,
+  { done: number; inProgress: number; review: number; total: number }
+>();
+for (const c of courses) {
+  const allObj = c.weeks.flatMap((w) => w.objectives);
+  const doneCount = allObj.filter((o) => doneSet.has(o.id)).length;
+  const inProgressCount = allObj.filter((o) => inProgressSet.has(o.id)).length;
+  const reviewObjCount = allObj.filter((o) => reviewSet.has(o.id)).length;
+  courseCompletion.set(c.id, {
+    done: doneCount,
+    inProgress: inProgressCount,
+    review: reviewObjCount,
+    total: allObj.length,
+  });
+}
+
+// Surface "Continue Studying": prefer first in_progress, then first todo in dependency order
+let nextUp: {
+  courseSlug: string;
+  courseId: string;
+  courseTitle: string;
+  week: number;
+  objectiveId: string;
+  objectiveTitleHtml: string;
+  status: string;
+} | null = null;
+
+for (const wantStatus of ['in_progress', 'todo'] as const) {
+  if (nextUp) break;
+  for (const c of courses) {
+    if (nextUp) break;
+    for (const w of c.weeks) {
+      for (const o of w.objectives) {
+        const st = statusByObj.get(o.id) ?? 'todo';
+        if (st === wantStatus) {
+          nextUp = {
+            courseSlug: c.slug,
+            courseId: c.id,
+            courseTitle: c.title,
+            week: w.week,
+            objectiveId: o.id,
+            objectiveTitleHtml: curriculum.renderedHtml.get(`obj:${o.id}:title`) ?? o.title,
+            status: st,
+          };
+          break;
+        }
+      }
+      if (nextUp) break;
+    }
+  }
+}
+
+const summaries = courses.map((c, idx) => {
+  const counts = courseCompletion.get(c.id) ?? { done: 0, inProgress: 0, review: 0, total: 0 };
+  const trackMeta = program.taxonomies.tracks[c.track];
+
+  let prereqState: 'none' | 'met' | 'in_progress' | 'unmet' = 'none';
+  if (c.prerequisites.length > 0) {
+    const states = c.prerequisites.map((pid) => courseCompletion.get(pid) ?? { done: 0, total: 0 });
+    if (states.every((s) => s.total > 0 && s.done === s.total)) {
+      prereqState = 'met';
+    } else if (states.some((s) => s.done > 0)) {
+      prereqState = 'in_progress';
+    } else {
+      prereqState = 'unmet';
+    }
+  }
+
+  return {
+    id: c.id,
+    orderNumber: idx + 1,
+    slug: c.slug,
+    title: c.title,
+    track: c.track,
+    trackLabel: trackMeta.label,
+    trackAccent: trackMeta.accent ?? 'slate',
+    plan: c.plan,
+    planLabel: program.taxonomies.plans[c.plan].label,
+    levelLabel: program.taxonomies.levels[c.level].label,
+    tier: c.tier,
+    durationWeeks: c.duration_weeks,
+    totalHours: c.total_hours,
+    prerequisites: c.prerequisites,
+    prereqState,
+    doneObjectives: counts.done,
+    inProgressObjectives: counts.inProgress,
+    reviewObjectives: counts.review,
+    totalObjectives: counts.total,
+  };
+});
+
+const plans = Object.entries(program.taxonomies.plans).map(([id, m]) => ({ id, label: m.label }));
+const tracks = Object.entries(program.taxonomies.tracks).map(([id, m]) => ({ id, label: m.label }));
+---
+
+<BaseLayout title="Dashboard">
+  <div class="space-y-8">
+    <section class="space-y-4">
+      <div class="flex flex-wrap items-center justify-between gap-2 border-y border-[var(--rule-strong)] py-1.5 font-mono text-[10px] tracking-[0.16em] text-[var(--ink-muted)] uppercase">
+        <span>Curricle · Study Catalog · Rev. {program.version}</span>
+        <span>
+          {courses.length} Volumes · {totalProgramHours} Hrs · {program.weekly_hour_target}h/Wk
+        </span>
+      </div>
+
+      <div class="editorial-rule flex flex-wrap items-end justify-between gap-4 pb-5">
+        <div>
+          <h1 class="heading-double font-serif text-3xl font-bold tracking-tight text-[var(--ink)] sm:text-4xl">
+            {program.title}
+          </h1>
+          <p class="mt-2 font-serif text-sm text-[var(--ink-muted)] italic">
+            {program.description}
+          </p>
+        </div>
+
+        {reviewCount > 0 && (
+          <div class="inline-flex items-center gap-2 rounded border border-rose-300/80 bg-rose-50/80 px-3 py-1 text-xs font-medium text-rose-800 dark:border-rose-900/70 dark:bg-rose-950/40 dark:text-rose-300">
+            <span class="h-1.5 w-1.5 rounded-full bg-rose-600" aria-hidden="true"></span>
+            <span class="pencil-mark">
+              {reviewCount} {reviewCount === 1 ? 'lesson' : 'lessons'} marked for review
+            </span>
+          </div>
+        )}
+      </div>
+    </section>
+
+    {nextUp && (
+      <a
+        href={`/courses/${nextUp.courseSlug}#week-${nextUp.week}`}
+        class="group relative flex flex-col justify-between gap-3 rounded-md border border-[var(--rule-strong)] border-l-[3px] border-l-[var(--accent)] bg-[var(--surface)] p-4 pt-5 transition hover:border-[var(--accent)] sm:flex-row sm:items-center sm:px-5"
+      >
+        <span
+          class="bookmark-ribbon absolute -top-px right-5 h-7 w-5 bg-[var(--accent)] transition-transform group-hover:translate-y-0.5"
+          aria-hidden="true"
+        ></span>
+        <div class="min-w-0 pr-8 sm:pr-0">
+          <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold tracking-wider text-[var(--accent)] uppercase">
+            <span>
+              {nextUp.status === 'in_progress' ? 'Open Bookmark · Continue' : 'Next in Queue'}
+            </span>
+            <span class="text-[var(--rule-strong)]">·</span>
+            <span>{nextUp.courseId}</span>
+            <span class="text-[var(--rule-strong)]">·</span>
+            <span>Week {nextUp.week}</span>
+          </div>
+          <p
+            class="mt-1 truncate font-serif text-base font-semibold text-[var(--ink)]"
+            set:html={nextUp.objectiveTitleHtml}
+          />
+          <p class="text-xs text-[var(--ink-muted)]">{nextUp.courseTitle}</p>
+        </div>
+        <span class="inline-flex shrink-0 items-center gap-1 self-start pr-8 text-xs font-semibold text-[var(--accent)] underline decoration-[var(--accent)]/40 underline-offset-4 transition group-hover:decoration-[var(--accent)] sm:self-center">
+          Open Week {nextUp.week} →
+        </span>
+      </a>
+    )}
+
+    <section class="space-y-3">
+      <CourseGrid client:load courses={summaries} plans={plans} tracks={tracks} />
+    </section>
+  </div>
+</BaseLayout>

@@ -1,0 +1,6 @@
+# .dockerignore
+node_modules
+dist
+.astro
+.git
+.env

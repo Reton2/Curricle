@@ -1,0 +1,16 @@
+services:
+  app:
+    build: .
+    container_name: curricle
+    restart: unless-stopped
+    environment:
+      DATABASE_URL: ${DATABASE_URL:-file:/data/db/curricle.db}
+      CURRICULUM_DIR: /data/curriculum
+    volumes:
+      - ${CURRICULUM_PATH:-./examples/sample-curriculum}:/data/curriculum:ro
+      - curricle_data:/data/db
+    ports:
+      - "${APP_PORT:-4321}:4321"
+
+volumes:
+  curricle_data:
