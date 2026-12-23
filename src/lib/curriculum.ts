@@ -286,10 +286,32 @@ export function loadCurriculumFromDir(dir: string): LoadedCurriculum {
 
 let cached: LoadedCurriculum | null = null;
 
+export function resolveActiveCurriculumDir(baseDir: string): string {
+  if (fs.existsSync(path.join(baseDir, 'program.yaml'))) {
+    return baseDir;
+  }
+  if (fs.existsSync(baseDir)) {
+    const subdirs = fs
+      .readdirSync(baseDir, { withFileTypes: true })
+      .filter((e) => e.isDirectory() && fs.existsSync(path.join(baseDir, e.name, 'program.yaml')));
+    if (subdirs.length === 1) {
+      return path.join(baseDir, subdirs[0].name);
+    }
+  }
+  return baseDir;
+}
+
+export function resolveCurriculumBaseDir(env: NodeJS.ProcessEnv = process.env): string {
+  if (env.CURRICULUM_URL?.trim()) {
+    return path.resolve(env.CURRICULUM_REMOTE_DIR ?? './data/remote-curriculum');
+  }
+  return path.resolve(env.CURRICULUM_DIR ?? './examples/sample-curriculum');
+}
+
 export function getCurriculum(): LoadedCurriculum {
   if (!cached) {
-    const dir = path.resolve(process.env.CURRICULUM_DIR ?? './examples/sample-curriculum');
-    cached = loadCurriculumFromDir(dir);
+    const baseDir = resolveCurriculumBaseDir();
+    cached = loadCurriculumFromDir(resolveActiveCurriculumDir(baseDir));
   }
   return cached;
 }

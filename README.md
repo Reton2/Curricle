@@ -76,13 +76,29 @@ CURRICULUM_PATH=/path/to/my-curriculum
 docker compose up -d
 ```
 
+Alternatively, load a curriculum from a pinned GitHub Release archive (`.zip`, `.tar.gz`, or `.tgz`) at startup instead of mounting a local folder. It extracts into a separate container-managed directory (`/data/remote-curriculum/<package-name>`) and never modifies any mounted volume:
+
+```bash
+docker run -d \
+  --name curricle \
+  -p 4321:4321 \
+  -v curricle_data:/data/db \
+  -e CURRICULUM_URL=https://github.com/Reton2/self-study/releases/download/maths-nesy-v1.0.0/maths-nesy-v1.0.0.zip \
+  ghcr.io/reton2/curricle:latest
+```
+
+Set `CURRICULUM_TOKEN` if the release requires Bearer authentication (e.g. a private repo). When `CURRICULUM_URL` is set, it takes precedence over `CURRICULUM_PATH` while leaving the read-only mount untouched.
+
 ## Configuration
 
 | Variable | Default | Description |
 | --- | --- | --- |
 | `DATABASE_URL` | `file:/data/db/curricle.db` | SQLite / libSQL file URL (`file:./data/curricle.db` outside Docker) |
 | `CURRICULUM_PATH` | `./examples/sample-curriculum` | Host directory mounted read-only to `/data/curriculum` |
-| `CURRICULUM_DIR` | `./examples/sample-curriculum` | Directory read by the app process |
+| `CURRICULUM_DIR` | `./examples/sample-curriculum` | Local/mounted curriculum directory read by the app process |
+| `CURRICULUM_REMOTE_DIR` | `./data/remote-curriculum` | Container-managed directory for `CURRICULUM_URL` archives (`/data/remote-curriculum` in Docker) |
+| `CURRICULUM_URL` | *(unset)* | Optional `.zip`, `.tar.gz`, or `.tgz` URL fetched into `CURRICULUM_REMOTE_DIR/<package-name>` at startup (takes precedence over `CURRICULUM_DIR`) |
+| `CURRICULUM_TOKEN` | *(unset)* | Optional Bearer token sent when fetching `CURRICULUM_URL` |
 | `APP_PORT` | `4321` | Host port exposed by Docker Compose |
 | `APP_HOST` | *(unset)* | Optional hostname to enforce via `Host` and CSRF `Origin` checks behind a reverse proxy |
 
