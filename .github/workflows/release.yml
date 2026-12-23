@@ -83,3 +83,68 @@ jobs:
           labels: ${{ steps.meta.outputs.labels }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
+
+  npm:
+    name: Publish Angular API Package
+    needs: release-please
+    if: ${{ needs.release-please.outputs.release_created == 'true' }}
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: write
+    steps:
+      - name: Checkout release tag
+        uses: actions/checkout@v4
+        with:
+          ref: ${{ needs.release-please.outputs.tag_name }}
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version-file: web/.nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@reton2'
+
+      - name: Generate @reton2/curricle-api from OpenAPI spec
+        env:
+          PKG_VERSION: ${{ needs.release-please.outputs.version }}
+        run: |
+          rm -rf .pkg-api
+          mkdir -p .pkg-api/src
+          npx --yes ng-openapi-gen@^1.1.1 --input rest/docs/swagger.json --output .pkg-api/src
+          node -e '
+            const fs = require("fs");
+            const pkg = {
+              name: "@reton2/curricle-api",
+              version: process.env.PKG_VERSION,
+              description: "Generated Angular API client for Curricle",
+              repository: {
+                type: "git",
+                url: "https://github.com/Reton2/Curricle.git"
+              },
+              publishConfig: {
+                registry: "https://npm.pkg.github.com"
+              },
+              peerDependencies: {
+                "@angular/common": ">=22.0.0",
+                "@angular/core": ">=22.0.0",
+                "rxjs": "^7.8.0",
+                "tslib": "^2.6.0"
+              },
+              exports: {
+                ".": "./src/api.ts",
+                "./api": "./src/api.ts",
+                "./api-configuration": "./src/api-configuration.ts",
+                "./functions": "./src/functions.ts",
+                "./models": "./src/models.ts",
+                "./*": "./src/*.ts"
+              }
+            };
+            fs.writeFileSync(".pkg-api/package.json", JSON.stringify(pkg, null, 2) + "\n");
+          '
+
+      - name: Publish to GitHub Packages
+        working-directory: .pkg-api
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        run: npm publish --access restricted
