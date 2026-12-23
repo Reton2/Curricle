@@ -1,5 +1,14 @@
 # Changelog
 
+## [0.5.0](https://github.com/Reton2/Curricle/compare/v0.4.3...v0.5.0) (2026-12-23)
+
+
+### Features
+
+* golang to 1.27 ([#18](https://github.com/Reton2/Curricle/issues/18)) ([2c6e0bf](https://github.com/Reton2/Curricle/commit/2c6e0bf6ce7c1f9028f01056086a49b410a75e8f))
+* **stats:** prioritize active timer and review in nextUp ([#20](https://github.com/Reton2/Curricle/issues/20)) ([2e30bd1](https://github.com/Reton2/Curricle/commit/2e30bd1eae7aaffb6723dd3de3cb6f8dce79ced6))
+* use angular pkg ([#17](https://github.com/Reton2/Curricle/issues/17)) ([4217847](https://github.com/Reton2/Curricle/commit/4217847618dc1b385be7308c1762b5e71815c8fe))
+
 ## [0.4.3](https://github.com/Reton2/Curricle/compare/v0.4.2...v0.4.3) (2026-12-23)
 
 
