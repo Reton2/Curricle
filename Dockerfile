@@ -11,7 +11,7 @@ COPY web/ ./
 RUN npm run build
 
 # Stage 2: Build static Go binary (pure Go, no CGO)
-FROM golang:1.24-alpine AS go-builder
+FROM golang:1.27.5-alpine AS go-builder
 WORKDIR /src
 COPY go.mod go.sum ./
 RUN go mod download

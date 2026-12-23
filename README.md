@@ -110,7 +110,7 @@ Set `CURRICULUM_TOKEN` if the release requires Bearer authentication (e.g. a pri
 
 ## Local development
 
-Requires **Go 1.24.4+** and **Node.js 24+** (see [`web/.nvmrc`](web/.nvmrc)). Common tasks are wrapped in the root [`Makefile`](Makefile):
+Requires **Go 1.27.5+** and **Node.js 24+** (see [`web/.nvmrc`](web/.nvmrc)). Common tasks are wrapped in the root [`Makefile`](Makefile):
 
 ```bash
 make web-install   # install Angular dependencies (npm ci)
