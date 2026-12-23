@@ -1,51 +1,46 @@
-package rest
+package middleware
 
 import (
 	"net/http"
 	"net/url"
-	"runtime/debug"
 	"strings"
-	"time"
 
 	"github.com/gin-gonic/gin"
-	"github.com/rs/zerolog"
 )
 
-// contextLoggerMiddleware attaches a request-scoped zerologger (with method and path)
-// into c.Request's context so downstream handlers and services can call zerolog.Ctx(ctx)
-// without threading a logger parameter everywhere.
-func contextLoggerMiddleware(base zerolog.Logger) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		reqLogger := base.With().
-			Str("method", c.Request.Method).
-			Str("path", c.Request.URL.Path).
-			Logger()
-
-		c.Request = c.Request.WithContext(reqLogger.WithContext(c.Request.Context()))
-
-		start := time.Now()
-		c.Next()
-
-		reqLogger.Info().
-			Int("status", c.Writer.Status()).
-			Int64("duration_ms", time.Since(start).Milliseconds()).
-			Msg("http request")
-	}
+// SecurityOptions configures host validation and CORS headers for the API server.
+type SecurityOptions struct {
+	AppHost    string
+	CORSOrigin string
 }
 
-func recoverMiddleware() gin.HandlerFunc {
+// Security applies security response headers, CORS handling, host allowlist enforcement,
+// and Origin/Referer CSRF checks for mutating requests.
+func Security(opts SecurityOptions) gin.HandlerFunc {
+	allowedHost := normalizeHost(opts.AppHost)
+	corsOrigin := strings.TrimSpace(opts.CORSOrigin)
+	corsHost := parseHeaderHost(corsOrigin)
+
 	return func(c *gin.Context) {
-		defer func() {
-			if rec := recover(); rec != nil {
-				zerolog.Ctx(c.Request.Context()).Error().
-					Interface("panic", rec).
-					Bytes("stack", debug.Stack()).
-					Msg("http handler panic")
-				c.AbortWithStatusJSON(http.StatusInternalServerError, gin.H{
-					"error": "Internal server error",
-				})
+		applySecurityHeaders(c)
+		if applyCORS(c, corsOrigin) {
+			return
+		}
+		if c.Request.URL.Path == "/api/v1/health" {
+			c.Next()
+			return
+		}
+		requestHost := resolveRequestHost(c)
+		if allowedHost != "" && requestHost != allowedHost {
+			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Host not allowed"})
+			return
+		}
+		if isMutatingMethod(c.Request.Method) {
+			if reason := validateMutatingOrigin(c, allowedHost, requestHost, corsHost); reason != "" {
+				c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": reason})
+				return
 			}
-		}()
+		}
 		c.Next()
 	}
 }
@@ -89,35 +84,6 @@ func isMutatingMethod(method string) bool {
 	}
 }
 
-func securityMiddleware(cfg Config) gin.HandlerFunc {
-	allowedHost := normalizeHost(cfg.AppHost)
-	corsOrigin := strings.TrimSpace(cfg.CORSOrigin)
-	corsHost := parseHeaderHost(corsOrigin)
-
-	return func(c *gin.Context) {
-		applySecurityHeaders(c)
-		if applyCORS(c, corsOrigin) {
-			return
-		}
-		if c.Request.URL.Path == "/api/v1/health" {
-			c.Next()
-			return
-		}
-		requestHost := resolveRequestHost(c)
-		if allowedHost != "" && requestHost != allowedHost {
-			c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": "Host not allowed"})
-			return
-		}
-		if isMutatingMethod(c.Request.Method) {
-			if reason := validateMutatingOrigin(c, allowedHost, requestHost, corsHost); reason != "" {
-				c.AbortWithStatusJSON(http.StatusForbidden, gin.H{"error": reason})
-				return
-			}
-		}
-		c.Next()
-	}
-}
-
 func applySecurityHeaders(c *gin.Context) {
 	c.Header("X-Content-Type-Options", "nosniff")
 	c.Header("X-Frame-Options", "DENY")
@@ -146,21 +112,6 @@ func resolveRequestHost(c *gin.Context) string {
 		return fwd
 	}
 	return normalizeHost(c.Request.Host)
-}
-
-func etagMiddleware(baseTag string) gin.HandlerFunc {
-	return func(c *gin.Context) {
-		if baseTag != "" && c.Request.Method == http.MethodGet {
-			etag := `"` + strings.Trim(baseTag, `"`) + "-" + c.Request.URL.Path + `"`
-			c.Header("ETag", etag)
-			c.Header("Cache-Control", "public, max-age=60")
-			if c.GetHeader("If-None-Match") == etag {
-				c.AbortWithStatus(http.StatusNotModified)
-				return
-			}
-		}
-		c.Next()
-	}
 }
 
 func validateMutatingOrigin(c *gin.Context, allowedHost, requestHost, corsHost string) string {

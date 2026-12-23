@@ -100,9 +100,28 @@ func TestCurriculumReadEndpoints(t *testing.T) {
 		t.Fatalf("expected 304 Not Modified for matching ETag, got %d", rec304.Code)
 	}
 
+	reqStale := httptest.NewRequest(http.MethodGet, "/api/v1/program", nil)
+	reqStale.Header.Set("If-None-Match", `"stale-etag"`)
+	recStale := httptest.NewRecorder()
+	srv.ServeHTTP(recStale, reqStale)
+	if recStale.Code != http.StatusOK {
+		t.Fatalf("expected 200 OK for stale ETag, got %d", recStale.Code)
+	}
+	if got := recStale.Header().Get("ETag"); got != etag {
+		t.Fatalf("expected consistent content-hash ETag %s, got %s", etag, got)
+	}
+
+	recResources := doJSON(t, srv, http.MethodGet, "/api/v1/resources", nil)
+	if recResources.Header().Get("ETag") == etag {
+		t.Fatalf("expected different ETags for distinct response bodies")
+	}
+
 	rec = doJSON(t, srv, http.MethodGet, "/api/v1/courses/does-not-exist", nil)
 	if rec.Code != http.StatusNotFound {
 		t.Fatalf("missing course status = %d, want 404", rec.Code)
+	}
+	if rec.Header().Get("ETag") != "" {
+		t.Fatalf("expected no ETag header on 404 response, got %q", rec.Header().Get("ETag"))
 	}
 }
 

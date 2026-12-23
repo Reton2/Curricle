@@ -7,7 +7,6 @@
 package rest
 
 import (
-	"fmt"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -25,6 +24,7 @@ import (
 	"github.com/Reton2/Curricle/rest/handlers/session"
 	"github.com/Reton2/Curricle/rest/handlers/stats"
 	"github.com/Reton2/Curricle/rest/handlers/stopwatch"
+	"github.com/Reton2/Curricle/rest/middleware"
 )
 
 // RouteRegistrar is implemented by each domain REST handler package.
@@ -44,9 +44,12 @@ func NewServer(svcs service.Services, cfg Config, baseLogger zerolog.Logger) *Se
 	gin.SetMode(gin.ReleaseMode)
 	engine := gin.New()
 	engine.Use(
-		contextLoggerMiddleware(baseLogger),
-		recoverMiddleware(),
-		securityMiddleware(cfg),
+		middleware.ContextLogger(baseLogger),
+		middleware.Recover(),
+		middleware.Security(middleware.SecurityOptions{
+			AppHost:    cfg.AppHost,
+			CORSOrigin: cfg.CORSOrigin,
+		}),
 	)
 
 	swaggerHandler := ginSwagger.WrapHandler(swaggerFiles.Handler)
@@ -60,9 +63,7 @@ func NewServer(svcs service.Services, cfg Config, baseLogger zerolog.Logger) *Se
 
 	v1 := engine.Group("/api/v1")
 
-	prog := svcs.Curriculum.Program()
-	currETag := fmt.Sprintf(`"%s-%s-%s"`, prog.ID, prog.Version, prog.Updated)
-	currGroup := v1.Group("", etagMiddleware(currETag))
+	currGroup := v1.Group("", middleware.ETag())
 	curriculum.NewHandler(svcs.Curriculum).RegisterRoutes(currGroup)
 
 	registrars := []RouteRegistrar{
