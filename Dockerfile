@@ -1,6 +1,7 @@
 FROM node:22-alpine AS builder
 WORKDIR /app
 ENV ASTRO_TELEMETRY_DISABLED=1
+RUN apk add --no-cache zip unzip
 COPY package*.json ./
 RUN npm ci --maxsockets=4 --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000
 COPY . .
