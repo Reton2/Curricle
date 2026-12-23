@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.3](https://github.com/Reton2/Curricle/compare/v0.4.2...v0.4.3) (2026-12-23)
+
+
+### Bug Fixes
+
+* bump ([#15](https://github.com/Reton2/Curricle/issues/15)) ([5b704fb](https://github.com/Reton2/Curricle/commit/5b704fbac0a227c16babf8161b739f9ce6ca0a56))
+
 ## [0.4.2](https://github.com/Reton2/Curricle/compare/v0.4.1...v0.4.2) (2026-12-23)
 
 
