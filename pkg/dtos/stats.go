@@ -1,5 +1,7 @@
 package dtos
 
+import "time"
+
 // PrereqState represents a course's prerequisite completion state.
 type PrereqState string
 
@@ -12,13 +14,14 @@ const (
 
 // NextUpLesson identifies the next recommended lesson for "Continue Studying".
 type NextUpLesson struct {
-	CourseSlug  string          `json:"courseSlug" validate:"required"`
-	CourseID    string          `json:"courseId" validate:"required"`
-	CourseTitle string          `json:"courseTitle" validate:"required"`
-	Week        int             `json:"week" validate:"required"`
-	LessonID    string          `json:"lessonId" validate:"required"`
-	LessonTitle string          `json:"lessonTitle" validate:"required"`
-	Status      ObjectiveStatus `json:"status" validate:"required"`
+	CourseSlug     string          `json:"courseSlug" validate:"required"`
+	CourseID       string          `json:"courseId" validate:"required"`
+	CourseTitle    string          `json:"courseTitle" validate:"required"`
+	Week           int             `json:"week" validate:"required"`
+	LessonID       string          `json:"lessonId" validate:"required"`
+	LessonTitle    string          `json:"lessonTitle" validate:"required"`
+	Status         ObjectiveStatus `json:"status" validate:"required"`
+	TimerStartedAt *time.Time      `json:"timerStartedAt,omitempty"`
 }
 
 // CourseStats summarizes completion, metadata, and study time for a single course.

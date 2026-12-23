@@ -551,6 +551,9 @@ const docTemplate = `{
                     "status": {
                         "$ref": "#/components/schemas/dtos.ObjectiveStatus"
                     },
+                    "timerStartedAt": {
+                        "type": "string"
+                    },
                     "week": {
                         "type": "integer"
                     }
