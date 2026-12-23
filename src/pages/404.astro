@@ -1,0 +1,11 @@
+---
+import ErrorPage from '../components/ErrorPage.astro';
+
+Astro.response.status = 404;
+---
+
+<ErrorPage
+  code={404}
+  title="Folio Not Found"
+  message="The page or course you requested doesn't exist in the currently mounted curriculum."
+/>

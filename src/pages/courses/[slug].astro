@@ -12,7 +12,7 @@ const curriculum = getCurriculum();
 const course = curriculum.courseBySlug.get(Astro.params.slug ?? '');
 
 if (!course) {
-  return new Response('Course not found', { status: 404 });
+  return Astro.rewrite('/404');
 }
 
 const rows = await getDb()
