@@ -93,6 +93,9 @@ Set `CURRICULUM_TOKEN` if the release requires Bearer authentication (e.g. a pri
 
 | Variable | Default | Description |
 | --- | --- | --- |
+| `PUID` | `1000` | User ID the container process runs as (Docker only; matches the old `node` image UID) |
+| `PGID` | `1000` | Group ID the container process runs as (Docker only; matches the old `node` image GID) |
+| `TZ` | `UTC` | Timezone for container logs and date/time handling (e.g. `Europe/London`, `America/New_York`) |
 | `DATABASE_URL` | `file:/data/db/curricle.db` | SQLite / libSQL file URL (`file:./data/curricle.db` outside Docker) |
 | `CURRICULUM_PATH` | `./examples/sample-curriculum` | Host directory mounted read-only to `/data/curriculum` |
 | `CURRICULUM_DIR` | `./examples/sample-curriculum` | Local/mounted curriculum directory read by the app process |
