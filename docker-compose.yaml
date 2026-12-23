@@ -14,7 +14,7 @@ services:
       - ${CURRICULUM_PATH:-./examples/sample-curriculum}:/data/curriculum:ro
       - curricle_data:/data/db
     ports:
-      - "${APP_PORT:-4321}:4321"
+      - "${APP_BIND:-127.0.0.1}:${APP_PORT:-4321}:4321"
 
 volumes:
   curricle_data:
