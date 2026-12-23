@@ -1,0 +1,90 @@
+---
+import '../styles/global.css';
+
+interface Props {
+  code: number;
+  title: string;
+  message: string;
+  showRetry?: boolean;
+}
+
+const { code, title, message, showRetry = false } = Astro.props;
+---
+
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <link rel="icon" type="image/png" href="/favicon.png" media="(prefers-color-scheme: light)" />
+    <link
+      rel="icon"
+      type="image/png"
+      href="/favicon-dark.png"
+      media="(prefers-color-scheme: dark)"
+    />
+    <title>{code} · {title} · Curricle</title>
+    <script is:inline>
+      (() => {
+        try {
+          const saved = localStorage.getItem('curricle-theme');
+          const prefersDark = window.matchMedia('(prefers-color-scheme: dark)').matches;
+          if (saved === 'dark' || (!saved && prefersDark)) {
+            document.documentElement.classList.add('dark');
+          }
+        } catch {
+          // Ignore storage errors in private browsing modes
+        }
+      })();
+    </script>
+  </head>
+  <body class="flex min-h-screen flex-col antialiased">
+    <main class="mx-auto flex w-full max-w-xl flex-1 flex-col items-center justify-center px-6 py-16">
+      <div class="w-full rounded-sm border border-[var(--rule-strong)] bg-[var(--surface)] p-8 text-center shadow-sm sm:p-10">
+        <a href="/" class="mb-6 inline-block" aria-label="Curricle Home">
+          <img
+            src="/logo.png"
+            alt="Curricle"
+            width="56"
+            height="56"
+            class="mx-auto h-14 w-14 object-contain dark:invert"
+          />
+        </a>
+
+        <p class="small-caps text-xs tracking-widest text-[var(--ink-muted)]">Status · {code}</p>
+
+        <h1 class="heading-double mx-auto mt-2 inline-block font-serif text-2xl font-semibold tracking-tight text-[var(--ink)] sm:text-3xl">
+          {title}
+        </h1>
+
+        <p class="mx-auto mt-5 max-w-md text-sm leading-relaxed text-[var(--ink-muted)]">
+          {message}
+        </p>
+
+        <div class="mt-8 flex flex-wrap items-center justify-center gap-3">
+          <a
+            href="/"
+            class="inline-flex h-9 items-center justify-center rounded-sm bg-[var(--accent)] px-4 text-sm font-medium text-white transition hover:bg-[var(--accent-hover)]"
+          >
+            Return to Dashboard
+          </a>
+          {showRetry && (
+            <button
+              type="button"
+              onclick="window.location.reload()"
+              class="inline-flex h-9 cursor-pointer items-center justify-center rounded-sm border border-[var(--rule-strong)] bg-[var(--surface)] px-4 text-sm font-medium text-[var(--ink)] transition hover:bg-[var(--surface-muted)]"
+            >
+              Try Again
+            </button>
+          )}
+          <a
+            href="/api/health"
+            class="inline-flex h-9 items-center justify-center rounded-sm border border-[var(--rule)] px-4 text-sm text-[var(--ink-muted)] transition hover:border-[var(--rule-strong)] hover:text-[var(--ink)]"
+          >
+            Health Check
+          </a>
+        </div>
+      </div>
+    </main>
+  </body>
+</html>

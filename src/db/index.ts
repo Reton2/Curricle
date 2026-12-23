@@ -16,7 +16,7 @@ function ensureLocalDbDir(url: string): boolean {
 
 export function getDbClient(): Client {
   if (!clientInstance) {
-    const url = process.env.DATABASE_URL ?? 'file:./data/curricle.db';
+    const url = process.env.DATABASE_URL?.trim() || 'file:./data/curricle.db';
     const isLocalFile = ensureLocalDbDir(url);
     clientInstance = createClient({ url });
     if (isLocalFile) {

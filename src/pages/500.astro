@@ -1,0 +1,19 @@
+---
+import ErrorPage from '../components/ErrorPage.astro';
+
+interface Props {
+  error?: unknown;
+}
+
+Astro.response.status = 500;
+if (Astro.props.error) {
+  console.error('[curricle] Unhandled page error:', Astro.props.error);
+}
+---
+
+<ErrorPage
+  code={500}
+  title="Unable to Load Page"
+  message="Curricle ran into an internal error while rendering this page. Check your container logs, mounted curriculum YAML, or the health check endpoint."
+  showRetry={true}
+/>

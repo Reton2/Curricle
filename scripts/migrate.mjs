@@ -4,7 +4,7 @@ import { createClient } from '@libsql/client';
 import { drizzle } from 'drizzle-orm/libsql';
 import { migrate } from 'drizzle-orm/libsql/migrator';
 
-const url = process.env.DATABASE_URL ?? 'file:./data/curricle.db';
+const url = process.env.DATABASE_URL?.trim() || 'file:./data/curricle.db';
 if (url.startsWith('file:') && !url.includes(':memory:')) {
   const filePath = url.replace(/^file:(\/\/)?/, '');
   fs.mkdirSync(path.dirname(filePath), { recursive: true });
