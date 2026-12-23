@@ -1,29 +1,47 @@
-FROM node:22-alpine AS builder
-WORKDIR /app
-ENV ASTRO_TELEMETRY_DISABLED=1
-RUN apk add --no-cache zip unzip
-COPY package*.json ./
-RUN npm ci --maxsockets=4 --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000
-COPY . .
-RUN npm run test && npm run build && npm prune --omit=dev
+# Stage 1: Build Angular SPA
+FROM node:20-alpine AS web-builder
+WORKDIR /web
+ENV CI=true
+COPY web/package*.json ./
+RUN npm install --no-audit --no-fund
+COPY web/ ./
+RUN npm run build
 
-FROM node:22-alpine AS runner
+# Stage 2: Build static Go binary (pure Go, no CGO)
+FROM golang:1.24-alpine AS go-builder
+WORKDIR /src
+COPY go.mod go.sum ./
+RUN go mod download
+COPY cmd/ ./cmd/
+COPY pkg/ ./pkg/
+COPY rest/ ./rest/
+COPY examples/ ./examples/
+RUN CGO_ENABLED=0 go build -trimpath -ldflags="-s -w" -o /out/curricle ./cmd/curricle
+
+# Stage 3: Minimal runtime image
+FROM alpine:3.21 AS runner
+RUN apk add --no-cache ca-certificates tzdata \
+  && addgroup -S curricle && adduser -S -G curricle curricle \
+  && mkdir -p /app/web /data/db /data/curriculum /data/remote-curriculum \
+  && chown -R curricle:curricle /app /data
+
 WORKDIR /app
-ENV NODE_ENV=production
-ENV HOST=0.0.0.0
-ENV PORT=4321
+ENV APP_BIND=0.0.0.0
+ENV APP_PORT=4321
+ENV STATIC_DIR=/app/web
 ENV CURRICULUM_DIR=/data/curriculum
 ENV CURRICULUM_REMOTE_DIR=/data/remote-curriculum
 ENV DATABASE_URL=file:/data/db/curricle.db
+ENV LOG_FORMAT=json
 
-COPY package.json ./
-COPY --from=builder /app/node_modules ./node_modules
-COPY --from=builder /app/dist ./dist
-COPY --from=builder /app/drizzle ./drizzle
-COPY --from=builder /app/scripts ./scripts
-COPY --from=builder /app/examples ./examples
+COPY --from=go-builder /out/curricle /app/curricle
+COPY --from=web-builder /web/dist/curricle-web/browser /app/web
+COPY examples/ /app/examples/
 
-RUN apk add --no-cache unzip && mkdir -p /data/db /data/curriculum /data/remote-curriculum && chown node:node /data/db /data/curriculum /data/remote-curriculum
-USER node
+USER curricle
 EXPOSE 4321
-CMD ["sh", "-c", "node ./scripts/fetch-curriculum.mjs && node ./scripts/migrate.mjs && node ./dist/server/entry.mjs"]
+HEALTHCHECK --interval=30s --timeout=3s --start-period=5s --retries=3 \
+  CMD wget -qO- http://127.0.0.1:4321/api/v1/health || exit 1
+
+ENTRYPOINT ["/app/curricle"]
+CMD ["serve"]
