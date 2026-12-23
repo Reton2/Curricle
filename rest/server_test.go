@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 	"net/http"
 	"net/http/httptest"
+	"os"
 	"path/filepath"
 	"strconv"
 	"testing"
@@ -217,5 +218,37 @@ func TestSecurityHostAndOriginEnforcement(t *testing.T) {
 	srv.ServeHTTP(rec, req)
 	if rec.Code != http.StatusForbidden {
 		t.Fatalf("missing origin should be 403, got %d", rec.Code)
+	}
+}
+
+func TestSPAServingAndFallback(t *testing.T) {
+	spaDir := t.TempDir()
+	if err := os.WriteFile(filepath.Join(spaDir, "index.html"), []byte("<html>curricle-spa</html>"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+	if err := os.WriteFile(filepath.Join(spaDir, "app.js"), []byte("console.log('ok')"), 0o644); err != nil {
+		t.Fatal(err)
+	}
+
+	cfg := DefaultConfig()
+	cfg.StaticDir = spaDir
+	srv := newTestServer(t, cfg)
+
+	// Static asset served directly
+	rec := doJSON(t, srv, http.MethodGet, "/app.js", nil)
+	if rec.Code != http.StatusOK || !bytes.Contains(rec.Body.Bytes(), []byte("console.log")) {
+		t.Fatalf("expected /app.js asset, got %d (%s)", rec.Code, rec.Body.String())
+	}
+
+	// Client-side route falls back to index.html
+	rec = doJSON(t, srv, http.MethodGet, "/courses/proofs-and-linear-algebra", nil)
+	if rec.Code != http.StatusOK || !bytes.Contains(rec.Body.Bytes(), []byte("curricle-spa")) {
+		t.Fatalf("expected SPA fallback index.html, got %d", rec.Code)
+	}
+
+	// Unknown /api/* route still returns 404 JSON
+	rec = doJSON(t, srv, http.MethodGet, "/api/v1/unknown", nil)
+	if rec.Code != http.StatusNotFound {
+		t.Fatalf("expected 404 for unknown /api route, got %d", rec.Code)
 	}
 }

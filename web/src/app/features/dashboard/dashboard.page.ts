@@ -1,4 +1,4 @@
-import { Component, inject, OnInit } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { KatexPipe } from '../../shared/pipes/katex.pipe';
 import { CourseFolioCardComponent } from './components/course-folio-card.component';
@@ -7,6 +7,7 @@ import { DashboardStore } from './dashboard.store';
 @Component({
   selector: 'app-dashboard-page',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink, KatexPipe, CourseFolioCardComponent],
   providers: [DashboardStore],
   template: `

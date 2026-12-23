@@ -1,5 +1,6 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { forkJoin, switchMap } from 'rxjs';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, forkJoin, Subject, switchMap } from 'rxjs';
 import { Course, IndexedResource, Lesson, Program } from '../../core/api/models/curriculum.model';
 import {
   ActiveTimer,
@@ -13,6 +14,7 @@ import { CurriculumApiService } from '../../core/api/services/curriculum-api.ser
 import { ProgressApiService } from '../../core/api/services/progress-api.service';
 import { SessionApiService } from '../../core/api/services/session-api.service';
 import { StopwatchApiService } from '../../core/api/services/stopwatch-api.service';
+import { ToastService } from '../../core/services/toast.service';
 
 @Injectable()
 export class CourseStore {
@@ -21,6 +23,10 @@ export class CourseStore {
   private readonly sessionApi = inject(SessionApiService);
   private readonly stopwatchApi = inject(StopwatchApiService);
   private readonly checkpointApi = inject(CheckpointApiService);
+  private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly slug$ = new Subject<string>();
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
@@ -54,44 +60,51 @@ export class CourseStore {
     return total > 0 ? Math.round((this.doneLessons() / total) * 100) : 0;
   });
 
-  load(slug: string): void {
-    this.loading.set(true);
-    this.error.set(null);
-
-    forkJoin({
-      program: this.curriculumApi.getProgram(),
-      course: this.curriculumApi.getCourseBySlug(slug),
-      resources: this.curriculumApi.listResources(),
-    })
+  constructor() {
+    this.slug$
       .pipe(
-        switchMap(({ program, course, resources }) => {
-          this.program.set(program);
-          this.course.set(course);
-          const resIdx: Record<string, IndexedResource> = {};
-          for (const r of resources) resIdx[r.id] = r;
-          this.resourcesById.set(resIdx);
-
+        switchMap((slug) => {
+          this.loading.set(true);
+          this.error.set(null);
           return forkJoin({
-            progress: this.progressApi.list(course.id),
-            sessions: this.sessionApi.list(course.id),
-            timers: this.stopwatchApi.list(course.id),
-            checkpoints: this.checkpointApi.list({ courseId: course.id }),
-          });
-        })
+            program: this.curriculumApi.getProgram(),
+            course: this.curriculumApi.getCourseBySlug(slug),
+            resources: this.curriculumApi.listResources(),
+          }).pipe(
+            switchMap(({ program, course, resources }) => {
+              this.program.set(program);
+              this.course.set(course);
+              const resIdx: Record<string, IndexedResource> = {};
+              for (const r of resources) resIdx[r.id] = r;
+              this.resourcesById.set(resIdx);
+
+              return forkJoin({
+                progress: this.progressApi.list(course.id),
+                sessions: this.sessionApi.list(course.id),
+                timers: this.stopwatchApi.list(course.id),
+                checkpoints: this.checkpointApi.list({ courseId: course.id }),
+              });
+            }),
+            catchError(() => {
+              this.error.set('Course not found or failed to load.');
+              this.loading.set(false);
+              return EMPTY;
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
       )
-      .subscribe({
-        next: ({ progress, sessions, timers, checkpoints }) => {
-          this.applyProgress(progress);
-          this.applySessions(sessions);
-          this.applyTimers(timers);
-          this.applyCheckpoints(checkpoints);
-          this.loading.set(false);
-        },
-        error: () => {
-          this.error.set('Course not found or failed to load.');
-          this.loading.set(false);
-        },
+      .subscribe(({ progress, sessions, timers, checkpoints }) => {
+        this.applyProgress(progress);
+        this.applySessions(sessions);
+        this.applyTimers(timers);
+        this.applyCheckpoints(checkpoints);
+        this.loading.set(false);
       });
+  }
+
+  load(slug: string): void {
+    this.slug$.next(slug);
   }
 
   updateProgress(lessonId: string, status: ObjectiveStatus, confidence: number | null): void {
@@ -99,6 +112,7 @@ export class CourseStore {
       next: (saved) => {
         this.progressMap.update((m) => ({ ...m, [saved.objectiveId]: saved }));
       },
+      error: () => this.toast.error('Failed to save lesson progress.'),
     });
   }
 
@@ -107,6 +121,7 @@ export class CourseStore {
       next: (timer) => {
         this.activeTimerMap.update((m) => ({ ...m, [timer.lessonId]: timer }));
       },
+      error: () => this.toast.error('Failed to start timer.'),
     });
   }
 
@@ -122,7 +137,9 @@ export class CourseStore {
           ...m,
           [saved.lessonId]: (m[saved.lessonId] ?? 0) + elapsedMinutes,
         }));
+        this.toast.info(`Logged ${elapsedMinutes}m study session.`);
       },
+      error: () => this.toast.error('Failed to stop timer.'),
     });
   }
 
@@ -136,6 +153,7 @@ export class CourseStore {
             [saved.objectiveId]: [saved, ...(m[saved.objectiveId] ?? [])],
           }));
         },
+        error: () => this.toast.error('Failed to log checkpoint attempt.'),
       });
   }
 
@@ -147,6 +165,7 @@ export class CourseStore {
           [objectiveId]: (m[objectiveId] ?? []).filter((c) => c.id !== id),
         }));
       },
+      error: () => this.toast.error('Failed to delete checkpoint log.'),
     });
   }
 

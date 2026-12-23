@@ -17,9 +17,10 @@ import (
 )
 
 type serveFlags struct {
-	addr string
-	host string
-	cors string
+	addr      string
+	host      string
+	cors      string
+	staticDir string
 }
 
 // newServeCmd builds the "curricle serve" command that starts the Gin REST API server.
@@ -36,6 +37,7 @@ func newServeCmd(cli *cliContext) *cobra.Command {
 	cmd.Flags().StringVar(&flags.addr, "addr", "", "Override HTTP listen address (host:port)")
 	cmd.Flags().StringVar(&flags.host, "host", "", "Override allowed Host for CSRF/Host checks")
 	cmd.Flags().StringVar(&flags.cors, "cors-origin", "", "Override CORS origin (e.g. http://localhost:4200)")
+	cmd.Flags().StringVar(&flags.staticDir, "static-dir", "", "Optional built Angular SPA directory to serve")
 	return cmd
 }
 
@@ -93,6 +95,9 @@ func loadRESTConfig(configPath string, flags *serveFlags) (rest.Config, error) {
 	}
 	if flags.cors != "" {
 		restCfg.CORSOrigin = flags.cors
+	}
+	if flags.staticDir != "" {
+		restCfg.StaticDir = flags.staticDir
 	}
 	return restCfg, nil
 }

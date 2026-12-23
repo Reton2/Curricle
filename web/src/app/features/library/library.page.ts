@@ -1,16 +1,17 @@
-import { Component, computed, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, inject, OnInit, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
-import { RouterLink } from '@angular/router';
 import { forkJoin } from 'rxjs';
 import { IndexedResource, Program } from '../../core/api/models/curriculum.model';
 import { CourseStats } from '../../core/api/models/stats.model';
 import { CurriculumApiService } from '../../core/api/services/curriculum-api.service';
 import { StatsApiService } from '../../core/api/services/stats-api.service';
+import { ResourceCardComponent } from './components/resource-card.component';
 
 @Component({
   selector: 'app-library-page',
   standalone: true,
-  imports: [FormsModule, RouterLink],
+  changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, ResourceCardComponent],
   template: `
     <div class="space-y-6">
       <div class="editorial-rule pb-5">
@@ -59,49 +60,7 @@ import { StatsApiService } from '../../core/api/services/stats-api.service';
       } @else {
         <div class="grid gap-4 sm:grid-cols-2">
           @for (item of filtered(); track item.id) {
-            <article class="flex flex-col justify-between rounded-lg border border-[var(--rule-strong)] bg-[var(--surface)] p-4">
-              <div>
-                <div class="flex items-center justify-between gap-2 text-xs text-[var(--ink-subtle)]">
-                  <span class="small-caps font-mono">{{ kindLabel(item.resource.kind) }}</span>
-                  @if (item.resource.edition) {
-                    <span>{{ item.resource.edition }}</span>
-                  }
-                </div>
-                <h2 class="mt-1 font-serif text-lg font-semibold text-[var(--ink)]">
-                  @if (item.resource.url) {
-                    <a
-                      [href]="item.resource.url"
-                      target="_blank"
-                      rel="noopener noreferrer"
-                      class="hover:text-[var(--accent)] hover:underline"
-                    >
-                      {{ item.resource.title }} ↗
-                    </a>
-                  } @else {
-                    {{ item.resource.title }}
-                  }
-                </h2>
-                <p class="mt-1 text-xs text-[var(--ink-muted)]">
-                  {{ item.resource.authors.join(', ') }}
-                  @if (item.resource.institution) {
-                    · {{ item.resource.institution }}
-                  }
-                </p>
-              </div>
-
-              @if (item.used_by.length > 0) {
-                <div class="mt-3 flex flex-wrap gap-1.5">
-                  @for (u of item.used_by; track u.course_id) {
-                    <a
-                      [routerLink]="['/courses', u.course_slug]"
-                      class="rounded bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] text-[var(--ink-muted)] hover:text-[var(--accent)]"
-                    >
-                      {{ u.course_title }}
-                    </a>
-                  }
-                </div>
-              }
-            </article>
+            <app-resource-card [item]="item" [kindLabel]="kindLabel(item.resource.kind)" />
           } @empty {
             <p class="col-span-full py-8 text-center text-sm text-[var(--ink-subtle)]">
               No matching resources found.

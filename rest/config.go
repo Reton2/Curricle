@@ -16,6 +16,7 @@ type Config struct {
 	Port              string        `yaml:"port"`
 	AppHost           string        `yaml:"app_host"`
 	CORSOrigin        string        `yaml:"cors_origin"`
+	StaticDir         string        `yaml:"static_dir"`
 	ReadHeaderTimeout time.Duration `yaml:"read_header_timeout"`
 	ReadTimeout       time.Duration `yaml:"read_timeout"`
 	WriteTimeout      time.Duration `yaml:"write_timeout"`
@@ -72,6 +73,9 @@ func LoadConfig(path string, getenv func(string) string) (Config, error) {
 	}
 	if v := strings.TrimSpace(getenv("CORS_ORIGIN")); v != "" {
 		c.CORSOrigin = v
+	}
+	if v := strings.TrimSpace(getenv("STATIC_DIR")); v != "" {
+		c.StaticDir = v
 	}
 	return c, nil
 }

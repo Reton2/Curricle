@@ -1,4 +1,4 @@
-import { Component, input, output } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { ObjectiveStatus } from '../../../core/api/models/tracking.model';
 
 const STATUSES: Array<{ value: ObjectiveStatus; label: string }> = [
@@ -11,6 +11,7 @@ const STATUSES: Array<{ value: ObjectiveStatus; label: string }> = [
 @Component({
   selector: 'app-objective-controls',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="flex flex-wrap items-center gap-2">
       <select

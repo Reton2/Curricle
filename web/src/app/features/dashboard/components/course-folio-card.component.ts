@@ -1,4 +1,4 @@
-import { Component, computed, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { Taxonomies } from '../../../core/api/models/curriculum.model';
 import { CourseStats } from '../../../core/api/models/stats.model';
@@ -6,6 +6,7 @@ import { CourseStats } from '../../../core/api/models/stats.model';
 @Component({
   selector: 'app-course-folio-card',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
     <a

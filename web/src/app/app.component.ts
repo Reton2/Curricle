@@ -1,12 +1,14 @@
-import { Component, inject, OnInit, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, inject, OnInit, signal } from '@angular/core';
 import { RouterLink, RouterLinkActive, RouterOutlet } from '@angular/router';
 import { CurriculumApiService } from './core/api/services/curriculum-api.service';
 import { AuthService } from './core/auth/auth.service';
 import { ThemeService } from './core/services/theme.service';
+import { ToastService } from './core/services/toast.service';
 
 @Component({
   selector: 'app-root',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterOutlet, RouterLink, RouterLinkActive],
   template: `
     <div class="flex min-h-screen flex-col">
@@ -89,6 +91,26 @@ import { ThemeService } from './core/services/theme.service';
       <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <router-outlet />
       </main>
+
+      @if (toast.toasts().length > 0) {
+        <div class="no-print fixed right-4 bottom-4 z-50 flex flex-col gap-2">
+          @for (t of toast.toasts(); track t.id) {
+            <div
+              class="flex items-center gap-3 rounded-md border px-3.5 py-2.5 text-xs shadow-lg"
+              [class]="
+                t.kind === 'error'
+                  ? 'border-red-400 bg-red-50 text-red-800 dark:bg-red-950 dark:text-red-200'
+                  : 'border-[var(--accent)] bg-[var(--surface)] text-[var(--ink)]'
+              "
+            >
+              <span>{{ t.text }}</span>
+              <button type="button" (click)="toast.dismiss(t.id)" class="opacity-70 hover:opacity-100">
+                ✕
+              </button>
+            </div>
+          }
+        </div>
+      }
     </div>
   `,
 })
@@ -96,6 +118,7 @@ export class AppComponent implements OnInit {
   private readonly curriculumApi = inject(CurriculumApiService);
   readonly theme = inject(ThemeService);
   readonly auth = inject(AuthService);
+  readonly toast = inject(ToastService);
 
   readonly programTitle = signal('Curricle');
 

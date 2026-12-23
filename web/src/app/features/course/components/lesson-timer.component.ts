@@ -1,9 +1,10 @@
-import { Component, effect, input, OnDestroy, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, OnDestroy, output, signal } from '@angular/core';
 import { ActiveTimer } from '../../../core/api/models/tracking.model';
 
 @Component({
   selector: 'app-lesson-timer',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   template: `
     <div class="inline-flex items-center gap-2 text-xs">
       @if (loggedMinutes() > 0) {

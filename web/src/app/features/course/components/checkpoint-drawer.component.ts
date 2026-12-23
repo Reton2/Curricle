@@ -1,4 +1,4 @@
-import { Component, input, output, signal } from '@angular/core';
+import { ChangeDetectionStrategy, Component, input, output, signal } from '@angular/core';
 import { FormsModule } from '@angular/forms';
 import { Lesson } from '../../../core/api/models/curriculum.model';
 import { CheckpointLog } from '../../../core/api/models/tracking.model';
@@ -7,6 +7,7 @@ import { KatexPipe } from '../../../shared/pipes/katex.pipe';
 @Component({
   selector: 'app-checkpoint-drawer',
   standalone: true,
+  changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [FormsModule, KatexPipe],
   template: `
     <div

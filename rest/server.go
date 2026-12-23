@@ -72,6 +72,8 @@ func NewServer(svcs service.Services, cfg Config, baseLogger zerolog.Logger) *Se
 		r.RegisterRoutes(v1)
 	}
 
+	registerSPA(engine, cfg.StaticDir)
+
 	return &Server{
 		cfg:    cfg,
 		engine: engine,
