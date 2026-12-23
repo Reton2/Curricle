@@ -1,7 +1,11 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { ApiConfiguration } from '@curricle/api/api-configuration';
-import { checkpointsGet, checkpointsIdDelete, checkpointsPost } from '@curricle/api/functions';
+import { ApiConfiguration } from '@reton2/curricle-api/api-configuration';
+import {
+  checkpointsGet,
+  checkpointsIdDelete,
+  checkpointsPost,
+} from '@reton2/curricle-api/functions';
 import { map, Observable } from 'rxjs';
 import { CheckpointLog, CreateCheckpointRequest } from '../models/tracking.model';
 

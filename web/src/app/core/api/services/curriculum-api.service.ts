@@ -1,7 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { ApiConfiguration } from '@curricle/api/api-configuration';
-import { coursesGet, coursesSlugGet, programGet, resourcesGet } from '@curricle/api/functions';
+import { ApiConfiguration } from '@reton2/curricle-api/api-configuration';
+import {
+  coursesGet,
+  coursesSlugGet,
+  programGet,
+  resourcesGet,
+} from '@reton2/curricle-api/functions';
 import { catchError, map, Observable, shareReplay, throwError } from 'rxjs';
 import { Course, IndexedResource, Program } from '../models/curriculum.model';
 

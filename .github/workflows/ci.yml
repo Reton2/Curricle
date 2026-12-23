@@ -46,6 +46,9 @@ jobs:
     needs: changes
     if: needs.changes.outputs.web == 'true'
     runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      packages: read
     defaults:
       run:
         working-directory: web
@@ -57,10 +60,14 @@ jobs:
         uses: actions/setup-node@v4
         with:
           node-version-file: web/.nvmrc
+          registry-url: https://npm.pkg.github.com
+          scope: '@reton2'
           cache: npm
           cache-dependency-path: web/package-lock.json
 
       - name: Install dependencies
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: npm ci --no-audit --no-fund
 
       - name: Check formatting

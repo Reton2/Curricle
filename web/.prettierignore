@@ -3,4 +3,3 @@ dist
 node_modules
 coverage
 package-lock.json
-src/app/core/api/generated

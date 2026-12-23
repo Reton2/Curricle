@@ -1,7 +1,7 @@
 import { provideHttpClient } from '@angular/common/http';
 import { HttpTestingController, provideHttpClientTesting } from '@angular/common/http/testing';
 import { TestBed } from '@angular/core/testing';
-import { provideApiConfiguration } from '@curricle/api/api-configuration';
+import { provideApiConfiguration } from '@reton2/curricle-api/api-configuration';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 import { Program } from '../models/curriculum.model';
 import { CurriculumApiService } from './curriculum-api.service';

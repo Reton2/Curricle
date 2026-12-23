@@ -12,4 +12,4 @@ export type {
   DtosTaxonomies as Taxonomies,
   DtosVideo as Video,
   DtosWeek as Week,
-} from '@curricle/api/models';
+} from '@reton2/curricle-api/models';

@@ -3,4 +3,4 @@ export type {
   DtosNextUpLesson as NextUpLesson,
   DtosPrereqState as PrereqState,
   DtosProgramStats as ProgramStats,
-} from '@curricle/api/models';
+} from '@reton2/curricle-api/models';
