@@ -2,7 +2,11 @@ import { describe, it, expect } from 'vitest';
 import fs from 'node:fs';
 import os from 'node:os';
 import path from 'node:path';
-import { loadCurriculumFromDir } from '../src/lib/curriculum';
+import {
+  loadCurriculumFromDir,
+  resolveActiveCurriculumDir,
+  resolveCurriculumBaseDir,
+} from '../src/lib/curriculum';
 import { renderInlineMath } from '../src/lib/math';
 
 describe('curricle core', () => {
@@ -82,6 +86,38 @@ capstone:
         validCourse.replace('estimated_hours: 3', 'estimated_hours: 4')
       );
       expect(() => loadCurriculumFromDir(tmpDir)).toThrow(/Lesson hours mismatch/);
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
+
+  it('selects CURRICULUM_REMOTE_DIR when CURRICULUM_URL is set and CURRICULUM_DIR otherwise', () => {
+    expect(
+      resolveCurriculumBaseDir({
+        CURRICULUM_DIR: '/data/curriculum',
+        CURRICULUM_REMOTE_DIR: '/data/remote-curriculum',
+        CURRICULUM_URL: 'https://example.com/maths-v1.0.0.zip',
+      })
+    ).toBe(path.resolve('/data/remote-curriculum'));
+
+    expect(
+      resolveCurriculumBaseDir({
+        CURRICULUM_DIR: '/data/curriculum',
+        CURRICULUM_REMOTE_DIR: '/data/remote-curriculum',
+        CURRICULUM_URL: '   ',
+      })
+    ).toBe(path.resolve('/data/curriculum'));
+
+    expect(resolveCurriculumBaseDir({})).toBe(path.resolve('./examples/sample-curriculum'));
+  });
+
+  it('resolves a single extracted curriculum subdirectory inside a base dir', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'curricle-remote-'));
+    try {
+      const pkgDir = path.join(tmpDir, 'maths-nesy');
+      fs.mkdirSync(pkgDir);
+      fs.writeFileSync(path.join(pkgDir, 'program.yaml'), 'program: {}');
+      expect(resolveActiveCurriculumDir(tmpDir)).toBe(pkgDir);
     } finally {
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }

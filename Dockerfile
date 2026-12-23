@@ -12,6 +12,7 @@ ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=4321
 ENV CURRICULUM_DIR=/data/curriculum
+ENV CURRICULUM_REMOTE_DIR=/data/remote-curriculum
 ENV DATABASE_URL=file:/data/db/curricle.db
 
 COPY package.json ./
@@ -21,7 +22,7 @@ COPY --from=builder /app/drizzle ./drizzle
 COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/examples ./examples
 
-RUN mkdir -p /data/db && chown node:node /data/db
+RUN apk add --no-cache bash curl unzip && mkdir -p /data/db /data/curriculum /data/remote-curriculum && chown node:node /data/db /data/curriculum /data/remote-curriculum
 USER node
 EXPOSE 4321
-CMD ["sh", "-c", "node ./scripts/migrate.mjs && node ./dist/server/entry.mjs"]
+CMD ["sh", "-c", "./scripts/fetch-curriculum.sh && node ./scripts/migrate.mjs && node ./dist/server/entry.mjs"]
