@@ -3,7 +3,7 @@ FROM node:24-alpine AS web-builder
 WORKDIR /web
 ENV CI=true
 COPY web/package*.json ./
-RUN npm install --no-audit --no-fund
+RUN npm ci --no-audit --no-fund
 COPY web/ ./
 RUN npm run build
 
