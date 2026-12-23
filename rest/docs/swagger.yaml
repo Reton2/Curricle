@@ -1,0 +1,1047 @@
+basePath: /api/v1
+definitions:
+  dtos.ActiveTimer:
+    properties:
+      courseId:
+        type: string
+      lessonId:
+        type: string
+      programId:
+        type: string
+      startedAt:
+        type: string
+    type: object
+  dtos.AuthStatusResponse:
+    properties:
+      authenticated:
+        type: boolean
+      enabled:
+        type: boolean
+    type: object
+  dtos.Capstone:
+    properties:
+      deliverable:
+        type: string
+      title:
+        type: string
+    type: object
+  dtos.CheckpointDeletedResponse:
+    properties:
+      deleted:
+        $ref: '#/definitions/dtos.CheckpointLog'
+    type: object
+  dtos.CheckpointLog:
+    properties:
+      id:
+        type: integer
+      loggedAt:
+        type: string
+      objectiveId:
+        type: string
+      passed:
+        type: boolean
+      programId:
+        type: string
+      reflection:
+        type: string
+    type: object
+  dtos.CheckpointSavedResponse:
+    properties:
+      saved:
+        $ref: '#/definitions/dtos.CheckpointLog'
+    type: object
+  dtos.CheckpointsListResponse:
+    properties:
+      logs:
+        items:
+          $ref: '#/definitions/dtos.CheckpointLog'
+        type: array
+    type: object
+  dtos.Course:
+    properties:
+      aims:
+        items:
+          type: string
+        type: array
+      capstone:
+        $ref: '#/definitions/dtos.Capstone'
+      duration_weeks:
+        type: integer
+      id:
+        type: string
+      learning_outcomes:
+        items:
+          type: string
+        type: array
+      level:
+        type: string
+      motivation:
+        type: string
+      optional_open_courses:
+        items:
+          $ref: '#/definitions/dtos.ResourceRef'
+        type: array
+      plan:
+        type: string
+      prerequisite_skills:
+        items:
+          type: string
+        type: array
+      prerequisites:
+        items:
+          type: string
+        type: array
+      primary_resources:
+        items:
+          $ref: '#/definitions/dtos.ResourceRef'
+        type: array
+      slug:
+        type: string
+      supplementary_resources:
+        items:
+          $ref: '#/definitions/dtos.ResourceRef'
+        type: array
+      tier:
+        type: integer
+      title:
+        type: string
+      total_hours:
+        type: number
+      track:
+        type: string
+      weekly_hours:
+        type: number
+      weeks:
+        items:
+          $ref: '#/definitions/dtos.Week'
+        type: array
+    type: object
+  dtos.CourseResponse:
+    properties:
+      course:
+        $ref: '#/definitions/dtos.Course'
+    type: object
+  dtos.CourseStats:
+    properties:
+      completionPct:
+        type: number
+      courseId:
+        type: string
+      doneLessons:
+        type: integer
+      durationWeeks:
+        type: integer
+      estimatedHours:
+        type: number
+      inProgress:
+        type: integer
+      level:
+        type: string
+      loggedMinutes:
+        type: integer
+      missingPrereqs:
+        items:
+          type: string
+        type: array
+      needsReview:
+        type: integer
+      plan:
+        type: string
+      prereqState:
+        $ref: '#/definitions/dtos.PrereqState'
+      prereqsMet:
+        type: boolean
+      prerequisites:
+        items:
+          type: string
+        type: array
+      slug:
+        type: string
+      tier:
+        type: integer
+      title:
+        type: string
+      totalLessons:
+        type: integer
+      track:
+        type: string
+    type: object
+  dtos.CoursesResponse:
+    properties:
+      courses:
+        items:
+          $ref: '#/definitions/dtos.Course'
+        type: array
+    type: object
+  dtos.CreateCheckpointRequest:
+    properties:
+      objectiveId:
+        type: string
+      passed:
+        type: boolean
+      reflection:
+        type: string
+    type: object
+  dtos.ErrorResponse:
+    properties:
+      error:
+        type: string
+    type: object
+  dtos.Exercise:
+    properties:
+      ref:
+        type: string
+      type:
+        type: string
+    type: object
+  dtos.HealthStatus:
+    properties:
+      courses:
+        type: integer
+      programId:
+        type: string
+      status:
+        type: string
+    type: object
+  dtos.IndexedResource:
+    properties:
+      id:
+        type: string
+      priority:
+        type: integer
+      resource:
+        $ref: '#/definitions/dtos.ResourceEntry'
+      used_by:
+        items:
+          $ref: '#/definitions/dtos.ResourceUsage'
+        type: array
+    type: object
+  dtos.LabelMeta:
+    properties:
+      accent:
+        type: string
+      description:
+        type: string
+      label:
+        type: string
+      order:
+        type: integer
+      priority:
+        type: integer
+    type: object
+  dtos.Lesson:
+    properties:
+      checkpoint:
+        type: string
+      estimated_hours:
+        type: number
+      exercises:
+        items:
+          $ref: '#/definitions/dtos.Exercise'
+        type: array
+      id:
+        type: string
+      optional_open_courses:
+        items:
+          $ref: '#/definitions/dtos.ResourceRef'
+        type: array
+      readings:
+        items:
+          $ref: '#/definitions/dtos.ResourceRef'
+        type: array
+      title:
+        type: string
+      videos:
+        items:
+          $ref: '#/definitions/dtos.Video'
+        type: array
+    type: object
+  dtos.NextUpLesson:
+    properties:
+      courseId:
+        type: string
+      courseSlug:
+        type: string
+      courseTitle:
+        type: string
+      lessonId:
+        type: string
+      lessonTitle:
+        type: string
+      status:
+        $ref: '#/definitions/dtos.ObjectiveStatus'
+      week:
+        type: integer
+    type: object
+  dtos.ObjectiveProgress:
+    properties:
+      completedAt:
+        type: string
+      confidence:
+        type: integer
+      courseId:
+        type: string
+      objectiveId:
+        type: string
+      programId:
+        type: string
+      status:
+        $ref: '#/definitions/dtos.ObjectiveStatus'
+      updatedAt:
+        type: string
+    type: object
+  dtos.ObjectiveStatus:
+    enum:
+    - todo
+    - in_progress
+    - done
+    - review
+    type: string
+    x-enum-varnames:
+    - StatusTodo
+    - StatusInProgress
+    - StatusDone
+    - StatusReview
+  dtos.PrereqState:
+    enum:
+    - none
+    - met
+    - in_progress
+    - unmet
+    type: string
+    x-enum-varnames:
+    - PrereqNone
+    - PrereqMet
+    - PrereqInProgress
+    - PrereqUnmet
+  dtos.Program:
+    properties:
+      dependency_order:
+        items:
+          type: string
+        type: array
+      description:
+        type: string
+      id:
+        type: string
+      pacing_profiles:
+        additionalProperties:
+          additionalProperties: {}
+          type: object
+        type: object
+      taxonomies:
+        $ref: '#/definitions/dtos.Taxonomies'
+      title:
+        type: string
+      updated:
+        type: string
+      version:
+        type: string
+      weekly_hour_target:
+        type: number
+    type: object
+  dtos.ProgramResponse:
+    properties:
+      program:
+        $ref: '#/definitions/dtos.Program'
+    type: object
+  dtos.ProgramStats:
+    properties:
+      activeTimers:
+        type: integer
+      completionPct:
+        type: number
+      courses:
+        items:
+          $ref: '#/definitions/dtos.CourseStats'
+        type: array
+      doneCourses:
+        type: integer
+      doneLessons:
+        type: integer
+      nextUp:
+        $ref: '#/definitions/dtos.NextUpLesson'
+      programId:
+        type: string
+      programTitle:
+        type: string
+      reviewCount:
+        type: integer
+      totalCourses:
+        type: integer
+      totalHours:
+        type: number
+      totalLessons:
+        type: integer
+      totalMinutes:
+        type: integer
+    type: object
+  dtos.ProgressListResponse:
+    properties:
+      progress:
+        items:
+          $ref: '#/definitions/dtos.ObjectiveProgress'
+        type: array
+    type: object
+  dtos.ProgressSavedResponse:
+    properties:
+      saved:
+        $ref: '#/definitions/dtos.ObjectiveProgress'
+    type: object
+  dtos.ResourceEntry:
+    properties:
+      access:
+        type: string
+      authors:
+        items:
+          type: string
+        type: array
+      edition:
+        type: string
+      institution:
+        type: string
+      isbn:
+        type: string
+      kind:
+        type: string
+      priority_tier:
+        type: integer
+      title:
+        type: string
+      url:
+        type: string
+    type: object
+  dtos.ResourceRef:
+    properties:
+      focus:
+        type: string
+      optional:
+        type: boolean
+      resource_id:
+        type: string
+      sections:
+        type: string
+    type: object
+  dtos.ResourceUsage:
+    properties:
+      course_id:
+        type: string
+      course_slug:
+        type: string
+      course_title:
+        type: string
+    type: object
+  dtos.ResourcesResponse:
+    properties:
+      resources:
+        items:
+          $ref: '#/definitions/dtos.IndexedResource'
+        type: array
+    type: object
+  dtos.SessionDeletedResponse:
+    properties:
+      deleted:
+        $ref: '#/definitions/dtos.StudySession'
+    type: object
+  dtos.SessionRequest:
+    properties:
+      lessonId:
+        type: string
+      minutes:
+        type: integer
+      notes:
+        type: string
+      sessionDate:
+        type: string
+    type: object
+  dtos.SessionSavedResponse:
+    properties:
+      saved:
+        $ref: '#/definitions/dtos.StudySession'
+    type: object
+  dtos.SessionsListResponse:
+    properties:
+      sessions:
+        items:
+          $ref: '#/definitions/dtos.StudySession'
+        type: array
+    type: object
+  dtos.StartTimerRequest:
+    properties:
+      lessonId:
+        type: string
+    type: object
+  dtos.StatsResponse:
+    properties:
+      stats:
+        $ref: '#/definitions/dtos.ProgramStats'
+    type: object
+  dtos.StopTimerResult:
+    properties:
+      elapsedMinutes:
+        type: integer
+      saved:
+        $ref: '#/definitions/dtos.StudySession'
+    type: object
+  dtos.StudySession:
+    properties:
+      courseId:
+        type: string
+      createdAt:
+        type: string
+      id:
+        type: integer
+      lessonId:
+        type: string
+      minutes:
+        type: integer
+      notes:
+        type: string
+      programId:
+        type: string
+      sessionDate:
+        type: string
+    type: object
+  dtos.Taxonomies:
+    properties:
+      exercise_types:
+        additionalProperties:
+          $ref: '#/definitions/dtos.LabelMeta'
+        type: object
+      levels:
+        additionalProperties:
+          $ref: '#/definitions/dtos.LabelMeta'
+        type: object
+      plans:
+        additionalProperties:
+          $ref: '#/definitions/dtos.LabelMeta'
+        type: object
+      resource_kinds:
+        additionalProperties:
+          $ref: '#/definitions/dtos.LabelMeta'
+        type: object
+      tracks:
+        additionalProperties:
+          $ref: '#/definitions/dtos.LabelMeta'
+        type: object
+    type: object
+  dtos.TimerStartedResponse:
+    properties:
+      timer:
+        $ref: '#/definitions/dtos.ActiveTimer'
+    type: object
+  dtos.TimersListResponse:
+    properties:
+      timers:
+        items:
+          $ref: '#/definitions/dtos.ActiveTimer'
+        type: array
+    type: object
+  dtos.UpsertProgressRequest:
+    properties:
+      confidence:
+        type: integer
+      objectiveId:
+        type: string
+      status:
+        $ref: '#/definitions/dtos.ObjectiveStatus'
+    type: object
+  dtos.Video:
+    properties:
+      optional:
+        type: boolean
+      source:
+        type: string
+      title:
+        type: string
+    type: object
+  dtos.Week:
+    properties:
+      estimated_hours:
+        type: number
+      lessons:
+        items:
+          $ref: '#/definitions/dtos.Lesson'
+        type: array
+      theme:
+        type: string
+      week:
+        type: integer
+    type: object
+info:
+  contact: {}
+  description: Curriculum as code REST API for YAML-defined syllabi, mastery progress,
+    study sessions, stopwatches, checkpoints, and statistics.
+  title: Curricle API
+  version: "1.0"
+paths:
+  /auth/status:
+    get:
+      description: Reports whether authentication is enabled and whether the current
+        session is authenticated
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.AuthStatusResponse'
+      summary: Authentication status
+      tags:
+      - auth
+  /checkpoints:
+    get:
+      description: Returns checkpoint attempt logs, optionally filtered by courseId
+        or objectiveId
+      parameters:
+      - description: Optional course ID filter
+        in: query
+        name: courseId
+        type: string
+      - description: Optional objective/lesson ID filter
+        in: query
+        name: objectiveId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.CheckpointsListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: List checkpoint logs
+      tags:
+      - checkpoints
+    post:
+      consumes:
+      - application/json
+      description: Records a new checkpoint pass/fail attempt and optional reflection
+      parameters:
+      - description: Checkpoint payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.CreateCheckpointRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dtos.CheckpointSavedResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: Log checkpoint attempt
+      tags:
+      - checkpoints
+  /checkpoints/{id}:
+    delete:
+      description: Removes a checkpoint log entry by ID
+      parameters:
+      - description: Checkpoint log ID
+        format: int64
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.CheckpointDeletedResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: Delete checkpoint log
+      tags:
+      - checkpoints
+  /courses:
+    get:
+      description: Returns all courses in program dependency order
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.CoursesResponse'
+      summary: List courses
+      tags:
+      - curriculum
+  /courses/{slug}:
+    get:
+      description: Returns full syllabus details (weeks, lessons, resources, capstone)
+        for a course
+      parameters:
+      - description: Course slug
+        in: path
+        name: slug
+        required: true
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.CourseResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: Get course by slug
+      tags:
+      - curriculum
+  /health:
+    get:
+      description: Verifies database connectivity and loaded curriculum status
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.HealthStatus'
+        "503":
+          description: Service Unavailable
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: Health check
+      tags:
+      - health
+  /program:
+    get:
+      description: Returns program metadata, taxonomies, pacing profiles, and course
+        dependency order
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.ProgramResponse'
+      summary: Get program metadata
+      tags:
+      - curriculum
+  /progress:
+    get:
+      description: Returns recorded lesson/objective mastery progress, optionally
+        filtered by courseId
+      parameters:
+      - description: Optional course ID filter
+        in: query
+        name: courseId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.ProgressListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: List objective progress
+      tags:
+      - progress
+    put:
+      consumes:
+      - application/json
+      description: Creates or updates mastery status and optional confidence (1-5)
+        for a lesson
+      parameters:
+      - description: Progress payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.UpsertProgressRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.ProgressSavedResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: Upsert objective progress
+      tags:
+      - progress
+  /resources:
+    get:
+      description: Returns all referenced books, papers, open courses, and video series
+        sorted by priority
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.ResourcesResponse'
+      summary: List indexed resources
+      tags:
+      - curriculum
+  /sessions:
+    get:
+      description: Returns logged study sessions ordered newest first, optionally
+        filtered by courseId
+      parameters:
+      - description: Optional course ID filter
+        in: query
+        name: courseId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.SessionsListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: List study sessions
+      tags:
+      - sessions
+    post:
+      consumes:
+      - application/json
+      description: Creates a new study session entry
+      parameters:
+      - description: Study session payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.SessionRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dtos.SessionSavedResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: Log study session
+      tags:
+      - sessions
+  /sessions/{id}:
+    delete:
+      description: Removes a study session by ID
+      parameters:
+      - description: Session ID
+        format: int64
+        in: path
+        name: id
+        required: true
+        type: integer
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.SessionDeletedResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: Delete study session
+      tags:
+      - sessions
+    patch:
+      consumes:
+      - application/json
+      description: Modifies an existing study session by ID
+      parameters:
+      - description: Session ID
+        format: int64
+        in: path
+        name: id
+        required: true
+        type: integer
+      - description: Updated session payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.SessionRequest'
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.SessionSavedResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: Update study session
+      tags:
+      - sessions
+  /stats:
+    get:
+      description: Returns overall and per-course completion percentages, logged minutes,
+        active timers, and prerequisite readiness
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.StatsResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: Get program statistics
+      tags:
+      - stats
+  /timers:
+    get:
+      description: Returns currently running lesson stopwatches, optionally filtered
+        by courseId
+      parameters:
+      - description: Optional course ID filter
+        in: query
+        name: courseId
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.TimersListResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: List active stopwatches
+      tags:
+      - stopwatch
+    post:
+      consumes:
+      - application/json
+      description: Starts or resets a persistent stopwatch for a lesson
+      parameters:
+      - description: Timer start payload
+        in: body
+        name: body
+        required: true
+        schema:
+          $ref: '#/definitions/dtos.StartTimerRequest'
+      produces:
+      - application/json
+      responses:
+        "201":
+          description: Created
+          schema:
+            $ref: '#/definitions/dtos.TimerStartedResponse'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: Start lesson stopwatch
+      tags:
+      - stopwatch
+  /timers/{lessonId}:
+    delete:
+      description: Atomically stops an active lesson stopwatch and logs the elapsed
+        study session
+      parameters:
+      - description: Lesson ID
+        in: path
+        name: lessonId
+        required: true
+        type: string
+      - description: Optional session date (YYYY-MM-DD)
+        in: query
+        name: sessionDate
+        type: string
+      produces:
+      - application/json
+      responses:
+        "200":
+          description: OK
+          schema:
+            $ref: '#/definitions/dtos.StopTimerResult'
+        "400":
+          description: Bad Request
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "404":
+          description: Not Found
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+        "500":
+          description: Internal Server Error
+          schema:
+            $ref: '#/definitions/dtos.ErrorResponse'
+      summary: Stop lesson stopwatch
+      tags:
+      - stopwatch
+schemes:
+- http
+- https
+swagger: "2.0"
