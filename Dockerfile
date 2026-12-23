@@ -12,6 +12,7 @@ ENV NODE_ENV=production
 ENV HOST=0.0.0.0
 ENV PORT=4321
 ENV CURRICULUM_DIR=/data/curriculum
+ENV DATABASE_URL=file:/data/db/curricle.db
 
 COPY package.json ./
 COPY --from=builder /app/node_modules ./node_modules
