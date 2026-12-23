@@ -3,6 +3,7 @@ import { eq } from 'drizzle-orm';
 import BaseLayout from '../layouts/BaseLayout.astro';
 import CourseGrid from '../components/CourseGrid';
 import { getCurriculum } from '../lib/curriculum';
+import { renderInlineMath } from '../lib/math';
 import { getDb } from '../db';
 import { objectiveProgress } from '../db/schema';
 
@@ -70,7 +71,8 @@ for (const wantStatus of ['in_progress', 'todo'] as const) {
             courseTitle: c.title,
             week: w.week,
             objectiveId: o.id,
-            objectiveTitleHtml: curriculum.renderedHtml.get(`obj:${o.id}:title`) ?? o.title,
+            objectiveTitleHtml:
+              curriculum.renderedHtml.get(`obj:${o.id}:title`) ?? renderInlineMath(o.title),
             status: st,
           };
           break;

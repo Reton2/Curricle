@@ -7,7 +7,7 @@ import { getCurriculum } from '../../lib/curriculum';
 import { jsonResponse, parseJsonBody } from '../../lib/http';
 
 const createSchema = z.object({
-  objectiveId: z.string().min(1),
+  objectiveId: z.string().min(1).max(128),
   passed: z.boolean(),
   reflection: z.string().max(2000).optional(),
 });

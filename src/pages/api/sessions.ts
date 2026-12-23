@@ -7,8 +7,8 @@ import { getCurriculum } from '../../lib/curriculum';
 import { jsonResponse, parseJsonBody } from '../../lib/http';
 
 const sessionFieldsSchema = z.object({
-  courseId: z.string().min(1),
-  lessonId: z.string().min(1),
+  courseId: z.string().min(1).max(128),
+  lessonId: z.string().min(1).max(128),
   minutes: z.number().int().min(1).max(720),
   sessionDate: z.string().regex(/^\d{4}-\d{2}-\d{2}$/),
   notes: z.string().max(1000).nullable().optional(),

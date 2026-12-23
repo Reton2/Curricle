@@ -99,6 +99,7 @@ Set `CURRICULUM_TOKEN` if the release requires Bearer authentication (e.g. a pri
 | `CURRICULUM_REMOTE_DIR` | `./data/remote-curriculum` | Container-managed directory for `CURRICULUM_URL` archives (`/data/remote-curriculum` in Docker) |
 | `CURRICULUM_URL` | *(unset)* | Optional `.zip`, `.tar.gz`, or `.tgz` URL fetched into `CURRICULUM_REMOTE_DIR/<package-name>` at startup (takes precedence over `CURRICULUM_DIR`) |
 | `CURRICULUM_TOKEN` | *(unset)* | Optional Bearer token sent when fetching `CURRICULUM_URL` |
+| `APP_BIND` | `127.0.0.1` | Host interface bound by Docker Compose (set `0.0.0.0` to expose on LAN) |
 | `APP_PORT` | `4321` | Host port exposed by Docker Compose |
 | `APP_HOST` | *(unset)* | Optional hostname to enforce via `Host` and CSRF `Origin` checks behind a reverse proxy |
 
