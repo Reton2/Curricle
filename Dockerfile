@@ -2,9 +2,9 @@ FROM node:22-alpine AS builder
 WORKDIR /app
 ENV ASTRO_TELEMETRY_DISABLED=1
 COPY package*.json ./
-RUN npm ci
+RUN npm ci --maxsockets=4 --fetch-retries=5 --fetch-retry-mintimeout=20000 --fetch-retry-maxtimeout=120000
 COPY . .
-RUN npm run test && npm run build
+RUN npm run test && npm run build && npm prune --omit=dev
 
 FROM node:22-alpine AS runner
 WORKDIR /app
@@ -13,8 +13,8 @@ ENV HOST=0.0.0.0
 ENV PORT=4321
 ENV CURRICULUM_DIR=/data/curriculum
 
-COPY package*.json ./
-RUN npm ci --omit=dev
+COPY package.json ./
+COPY --from=builder /app/node_modules ./node_modules
 COPY --from=builder /app/dist ./dist
 COPY --from=builder /app/drizzle ./drizzle
 COPY --from=builder /app/scripts ./scripts
