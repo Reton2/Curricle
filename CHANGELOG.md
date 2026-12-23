@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.0](https://github.com/Reton2/Curricle/compare/v0.3.0...v0.4.0) (2026-12-23)
+
+
+### Features
+
+* add curriculum download and import from url ([#5](https://github.com/Reton2/Curricle/issues/5)) ([d52074c](https://github.com/Reton2/Curricle/commit/d52074c586c43e977fdf6aeb6a569ab1e256cf09))
+
 ## [0.3.0](https://github.com/Reton2/Curricle/compare/v0.2.1...v0.3.0) (2026-12-23)
 
 
