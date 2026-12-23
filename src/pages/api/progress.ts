@@ -7,8 +7,8 @@ import { getCurriculum } from '../../lib/curriculum';
 import { jsonResponse, parseJsonBody } from '../../lib/http';
 
 const upsertSchema = z.object({
-  objectiveId: z.string().min(1),
-  courseId: z.string().min(1),
+  objectiveId: z.string().min(1).max(128),
+  courseId: z.string().min(1).max(128),
   status: z.enum(['todo', 'in_progress', 'done', 'review']),
   confidence: z.number().int().min(1).max(5).nullable().optional(),
 });

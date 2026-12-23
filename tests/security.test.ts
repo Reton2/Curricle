@@ -1,4 +1,6 @@
 import { describe, it, expect } from 'vitest';
+import { z } from 'zod';
+import { parseJsonBody } from '../src/lib/http';
 import { evaluateRequestSecurity, normalizeHost, SECURITY_HEADERS } from '../src/lib/security';
 
 describe('request security', () => {
@@ -74,5 +76,26 @@ describe('request security', () => {
     expect(csp).toContain("object-src 'none'");
     expect(csp).toContain("base-uri 'self'");
     expect(csp).toContain("frame-ancestors 'none'");
+  });
+
+  it('rejects oversized JSON request bodies with 413', async () => {
+    const schema = z.object({ text: z.string() });
+
+    const okReq = new Request('http://localhost:4321/api/test', {
+      method: 'POST',
+      body: JSON.stringify({ text: 'hello' }),
+    });
+    const okRes = await parseJsonBody(okReq, schema, 64);
+    expect(okRes.ok).toBe(true);
+
+    const bigReq = new Request('http://localhost:4321/api/test', {
+      method: 'POST',
+      body: JSON.stringify({ text: 'x'.repeat(128) }),
+    });
+    const bigRes = await parseJsonBody(bigReq, schema, 64);
+    expect(bigRes.ok).toBe(false);
+    if (!bigRes.ok) {
+      expect(bigRes.response.status).toBe(413);
+    }
   });
 });

@@ -7,12 +7,12 @@ import { getCurriculum } from '../../lib/curriculum';
 import { jsonResponse, parseJsonBody } from '../../lib/http';
 
 const startTimerSchema = z.object({
-  lessonId: z.string().min(1),
-  courseId: z.string().min(1),
+  lessonId: z.string().min(1).max(128),
+  courseId: z.string().min(1).max(128),
 });
 
 const stopTimerSchema = z.object({
-  lessonId: z.string().min(1),
+  lessonId: z.string().min(1).max(128),
   sessionDate: z
     .string()
     .regex(/^\d{4}-\d{2}-\d{2}$/)
