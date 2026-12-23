@@ -1,5 +1,13 @@
 # Changelog
 
+## [0.4.1](https://github.com/Reton2/Curricle/compare/v0.4.0...v0.4.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* harden app and docker ([#9](https://github.com/Reton2/Curricle/issues/9)) ([6ecc0ed](https://github.com/Reton2/Curricle/commit/6ecc0edbda60811a9ab2ea011cfc9cadc2e42926))
+* harden import ([#7](https://github.com/Reton2/Curricle/issues/7)) ([e69a888](https://github.com/Reton2/Curricle/commit/e69a888cdc3069bb99e4b259ee47a9a353850d84))
+
 ## [0.4.0](https://github.com/Reton2/Curricle/compare/v0.3.0...v0.4.0) (2026-12-23)
 
 
