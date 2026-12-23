@@ -1,0 +1,15 @@
+export type {
+  DtosCapstone as Capstone,
+  DtosCourse as Course,
+  DtosExercise as Exercise,
+  DtosIndexedResource as IndexedResource,
+  DtosLabelMeta as LabelMeta,
+  DtosLesson as Lesson,
+  DtosProgram as Program,
+  DtosResourceEntry as ResourceEntry,
+  DtosResourceRef as ResourceRef,
+  DtosResourceUsage as ResourceUsage,
+  DtosTaxonomies as Taxonomies,
+  DtosVideo as Video,
+  DtosWeek as Week,
+} from '@curricle/api/models';

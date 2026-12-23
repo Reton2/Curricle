@@ -10,6 +10,8 @@ services:
       CURRICULUM_URL: ${CURRICULUM_URL:-}
       CURRICULUM_TOKEN: ${CURRICULUM_TOKEN:-}
       APP_HOST: ${APP_HOST:-}
+      LOG_LEVEL: ${LOG_LEVEL:-info}
+      LOG_FORMAT: ${LOG_FORMAT:-json}
     volumes:
       - ${CURRICULUM_PATH:-./examples/sample-curriculum}:/data/curriculum:ro
       - curricle_data:/data/db

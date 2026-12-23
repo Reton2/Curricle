@@ -1,0 +1,9 @@
+dir: "{{.InterfaceDir}}/mocks"
+pkgname: mocks
+filename: "mock_{{.InterfaceName}}.go"
+structname: "Mock{{.InterfaceName}}"
+template: testify
+packages:
+  github.com/Reton2/Curricle/pkg/domain:
+    config:
+      all: true

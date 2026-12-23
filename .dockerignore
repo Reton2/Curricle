@@ -1,6 +1,11 @@
-# .dockerignore
-node_modules
-dist
-.astro
 .git
+.gitignore
 .env
+.dump
+data/
+web/node_modules
+web/dist
+web/.angular
+*.db
+*.db-wal
+*.db-shm
