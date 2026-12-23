@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.1](https://github.com/Reton2/Curricle/compare/v0.6.0...v0.6.1) (2026-12-23)
+
+
+### Bug Fixes
+
+* add uid gid and tz ([#23](https://github.com/Reton2/Curricle/issues/23)) ([4973136](https://github.com/Reton2/Curricle/commit/4973136e6e508ac2e7bc5c98b2bd176fc6a44caa))
+
 ## [0.6.0](https://github.com/Reton2/Curricle/compare/v0.5.0...v0.6.0) (2026-12-23)
 
 
