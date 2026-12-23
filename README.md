@@ -17,7 +17,7 @@ Write your syllabus in YAML — courses, weeks, lessons, readings, exercises, an
 ## What it does
 
 - Reads a `program.yaml` manifest and `courses/*.yaml` files from a mounted folder (no web admin, no database seeding).
-- Tracks per-lesson status (`todo`, `in_progress`, `done`, `review`), 1–5 confidence ratings, and checkpoint reflections.
+- Tracks per-lesson status (`todo`, `in_progress`, `done`, `review`), 1–5 confidence ratings, persistent per-lesson stopwatches, and checkpoint reflections.
 - Logs study sessions with a 4-week habit chart, date-range filtering, and inline edit/delete.
 - Organizes courses into active plans, `Ongoing`, `Completed`, and `Needs Review` views with prerequisite status badges.
 - Indexes all referenced books, papers, open courses, and videos into a searchable `/library` filtered by course or resource type.
@@ -30,10 +30,21 @@ Write your syllabus in YAML — courses, weeks, lessons, readings, exercises, an
 Requires [Docker](https://docs.docker.com/get-docker/).
 
 ```bash
-git clone https://github.com/<your-handle>/curricle.git
-cd curricle
+git clone https://github.com/Reton2/Curricle.git
+cd Curricle
 cp .env.example .env
 docker compose up --build
+```
+
+Or run the prebuilt multi-arch image directly from GitHub Container Registry:
+
+```bash
+docker run -d \
+  --name curricle \
+  -p 4321:4321 \
+  -v curricle_data:/data/db \
+  -v /path/to/my-curriculum:/data/curriculum:ro \
+  ghcr.io/reton2/curricle:latest
 ```
 
 Open `http://localhost:4321`. It ships with a sample 3-course curriculum and stores progress in a SQLite file inside the `curricle_data` Docker volume.
@@ -73,8 +84,7 @@ docker compose up -d
 | `CURRICULUM_PATH` | `./examples/sample-curriculum` | Host directory mounted read-only to `/data/curriculum` |
 | `CURRICULUM_DIR` | `./examples/sample-curriculum` | Directory read by the app process |
 | `APP_PORT` | `4321` | Host port exposed by Docker Compose |
-
-See [`docker-compose.homelab.yaml`](docker-compose.homelab.yaml) for a Traefik + Authelia deployment template.
+| `APP_HOST` | *(unset)* | Optional hostname to enforce via `Host` and CSRF `Origin` checks behind a reverse proxy |
 
 ## Local development
 
