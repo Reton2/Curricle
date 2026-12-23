@@ -1,0 +1,178 @@
+import { computed, inject, Injectable, signal } from '@angular/core';
+import { forkJoin, switchMap } from 'rxjs';
+import { Course, IndexedResource, Lesson, Program } from '../../core/api/models/curriculum.model';
+import {
+  ActiveTimer,
+  CheckpointLog,
+  ObjectiveProgress,
+  ObjectiveStatus,
+  StudySession,
+} from '../../core/api/models/tracking.model';
+import { CheckpointApiService } from '../../core/api/services/checkpoint-api.service';
+import { CurriculumApiService } from '../../core/api/services/curriculum-api.service';
+import { ProgressApiService } from '../../core/api/services/progress-api.service';
+import { SessionApiService } from '../../core/api/services/session-api.service';
+import { StopwatchApiService } from '../../core/api/services/stopwatch-api.service';
+
+@Injectable()
+export class CourseStore {
+  private readonly curriculumApi = inject(CurriculumApiService);
+  private readonly progressApi = inject(ProgressApiService);
+  private readonly sessionApi = inject(SessionApiService);
+  private readonly stopwatchApi = inject(StopwatchApiService);
+  private readonly checkpointApi = inject(CheckpointApiService);
+
+  readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+  readonly program = signal<Program | null>(null);
+  readonly course = signal<Course | null>(null);
+  readonly resourcesById = signal<Record<string, IndexedResource | undefined>>({});
+
+  readonly progressMap = signal<Record<string, ObjectiveProgress | undefined>>({});
+  readonly minutesByLesson = signal<Record<string, number | undefined>>({});
+  readonly activeTimerMap = signal<Record<string, ActiveTimer | undefined>>({});
+  readonly checkpointsByLesson = signal<Record<string, CheckpointLog[] | undefined>>({});
+  readonly activeCheckpointLesson = signal<Lesson | null>(null);
+
+  readonly totalLessons = computed(
+    () => this.course()?.weeks.reduce((sum, w) => sum + w.lessons.length, 0) ?? 0
+  );
+
+  readonly doneLessons = computed(() => {
+    const map = this.progressMap();
+    let done = 0;
+    for (const w of this.course()?.weeks ?? []) {
+      for (const l of w.lessons) {
+        if (map[l.id]?.status === 'done') done++;
+      }
+    }
+    return done;
+  });
+
+  readonly completionPct = computed(() => {
+    const total = this.totalLessons();
+    return total > 0 ? Math.round((this.doneLessons() / total) * 100) : 0;
+  });
+
+  load(slug: string): void {
+    this.loading.set(true);
+    this.error.set(null);
+
+    forkJoin({
+      program: this.curriculumApi.getProgram(),
+      course: this.curriculumApi.getCourseBySlug(slug),
+      resources: this.curriculumApi.listResources(),
+    })
+      .pipe(
+        switchMap(({ program, course, resources }) => {
+          this.program.set(program);
+          this.course.set(course);
+          const resIdx: Record<string, IndexedResource> = {};
+          for (const r of resources) resIdx[r.id] = r;
+          this.resourcesById.set(resIdx);
+
+          return forkJoin({
+            progress: this.progressApi.list(course.id),
+            sessions: this.sessionApi.list(course.id),
+            timers: this.stopwatchApi.list(course.id),
+            checkpoints: this.checkpointApi.list({ courseId: course.id }),
+          });
+        })
+      )
+      .subscribe({
+        next: ({ progress, sessions, timers, checkpoints }) => {
+          this.applyProgress(progress);
+          this.applySessions(sessions);
+          this.applyTimers(timers);
+          this.applyCheckpoints(checkpoints);
+          this.loading.set(false);
+        },
+        error: () => {
+          this.error.set('Course not found or failed to load.');
+          this.loading.set(false);
+        },
+      });
+  }
+
+  updateProgress(lessonId: string, status: ObjectiveStatus, confidence: number | null): void {
+    this.progressApi.upsert({ objectiveId: lessonId, status, confidence }).subscribe({
+      next: (saved) => {
+        this.progressMap.update((m) => ({ ...m, [saved.objectiveId]: saved }));
+      },
+    });
+  }
+
+  startTimer(lessonId: string): void {
+    this.stopwatchApi.start({ lessonId }).subscribe({
+      next: (timer) => {
+        this.activeTimerMap.update((m) => ({ ...m, [timer.lessonId]: timer }));
+      },
+    });
+  }
+
+  stopTimer(lessonId: string): void {
+    this.stopwatchApi.stop(lessonId).subscribe({
+      next: ({ saved, elapsedMinutes }) => {
+        this.activeTimerMap.update((m) => {
+          const next = { ...m };
+          delete next[lessonId];
+          return next;
+        });
+        this.minutesByLesson.update((m) => ({
+          ...m,
+          [saved.lessonId]: (m[saved.lessonId] ?? 0) + elapsedMinutes,
+        }));
+      },
+    });
+  }
+
+  logCheckpoint(objectiveId: string, passed: boolean, reflection: string): void {
+    this.checkpointApi
+      .create({ objectiveId, passed, reflection: reflection.trim() || null })
+      .subscribe({
+        next: (saved) => {
+          this.checkpointsByLesson.update((m) => ({
+            ...m,
+            [saved.objectiveId]: [saved, ...(m[saved.objectiveId] ?? [])],
+          }));
+        },
+      });
+  }
+
+  deleteCheckpoint(objectiveId: string, id: number): void {
+    this.checkpointApi.delete(id).subscribe({
+      next: () => {
+        this.checkpointsByLesson.update((m) => ({
+          ...m,
+          [objectiveId]: (m[objectiveId] ?? []).filter((c) => c.id !== id),
+        }));
+      },
+    });
+  }
+
+  private applyProgress(rows: ObjectiveProgress[]): void {
+    const map: Record<string, ObjectiveProgress> = {};
+    for (const r of rows) map[r.objectiveId] = r;
+    this.progressMap.set(map);
+  }
+
+  private applySessions(rows: StudySession[]): void {
+    const mins: Record<string, number> = {};
+    for (const s of rows) mins[s.lessonId] = (mins[s.lessonId] ?? 0) + s.minutes;
+    this.minutesByLesson.set(mins);
+  }
+
+  private applyTimers(rows: ActiveTimer[]): void {
+    const map: Record<string, ActiveTimer> = {};
+    for (const t of rows) map[t.lessonId] = t;
+    this.activeTimerMap.set(map);
+  }
+
+  private applyCheckpoints(rows: CheckpointLog[]): void {
+    const map: Record<string, CheckpointLog[]> = {};
+    for (const c of rows) {
+      map[c.objectiveId] = [...(map[c.objectiveId] ?? []), c];
+    }
+    this.checkpointsByLesson.set(map);
+  }
+}
