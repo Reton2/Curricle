@@ -12,51 +12,51 @@ const (
 
 // NextUpLesson identifies the next recommended lesson for "Continue Studying".
 type NextUpLesson struct {
-	CourseSlug  string          `json:"courseSlug"`
-	CourseID    string          `json:"courseId"`
-	CourseTitle string          `json:"courseTitle"`
-	Week        int             `json:"week"`
-	LessonID    string          `json:"lessonId"`
-	LessonTitle string          `json:"lessonTitle"`
-	Status      ObjectiveStatus `json:"status"`
+	CourseSlug  string          `json:"courseSlug" validate:"required"`
+	CourseID    string          `json:"courseId" validate:"required"`
+	CourseTitle string          `json:"courseTitle" validate:"required"`
+	Week        int             `json:"week" validate:"required"`
+	LessonID    string          `json:"lessonId" validate:"required"`
+	LessonTitle string          `json:"lessonTitle" validate:"required"`
+	Status      ObjectiveStatus `json:"status" validate:"required"`
 }
 
 // CourseStats summarizes completion, metadata, and study time for a single course.
 type CourseStats struct {
-	CourseID       string      `json:"courseId"`
-	Slug           string      `json:"slug"`
-	Title          string      `json:"title"`
-	Track          string      `json:"track"`
-	Plan           string      `json:"plan"`
-	Level          string      `json:"level"`
-	Tier           int         `json:"tier"`
-	DurationWeeks  int         `json:"durationWeeks"`
-	Prerequisites  []string    `json:"prerequisites"`
-	TotalLessons   int         `json:"totalLessons"`
-	DoneLessons    int         `json:"doneLessons"`
-	InProgress     int         `json:"inProgress"`
-	NeedsReview    int         `json:"needsReview"`
-	CompletionPct  float64     `json:"completionPct"`
-	LoggedMinutes  int         `json:"loggedMinutes"`
-	EstimatedHours float64     `json:"estimatedHours"`
-	PrereqsMet     bool        `json:"prereqsMet"`
-	PrereqState    PrereqState `json:"prereqState"`
-	MissingPrereqs []string    `json:"missingPrereqs"`
+	CourseID       string      `json:"courseId" validate:"required"`
+	Slug           string      `json:"slug" validate:"required"`
+	Title          string      `json:"title" validate:"required"`
+	Track          string      `json:"track" validate:"required"`
+	Plan           string      `json:"plan" validate:"required"`
+	Level          string      `json:"level" validate:"required"`
+	Tier           int         `json:"tier" validate:"required"`
+	DurationWeeks  int         `json:"durationWeeks" validate:"required"`
+	Prerequisites  []string    `json:"prerequisites" validate:"required"`
+	TotalLessons   int         `json:"totalLessons" validate:"required"`
+	DoneLessons    int         `json:"doneLessons" validate:"required"`
+	InProgress     int         `json:"inProgress" validate:"required"`
+	NeedsReview    int         `json:"needsReview" validate:"required"`
+	CompletionPct  float64     `json:"completionPct" validate:"required"`
+	LoggedMinutes  int         `json:"loggedMinutes" validate:"required"`
+	EstimatedHours float64     `json:"estimatedHours" validate:"required"`
+	PrereqsMet     bool        `json:"prereqsMet" validate:"required"`
+	PrereqState    PrereqState `json:"prereqState" validate:"required"`
+	MissingPrereqs []string    `json:"missingPrereqs" validate:"required"`
 }
 
 // ProgramStats summarizes overall progress and study time across the program.
 type ProgramStats struct {
-	ProgramID     string        `json:"programId"`
-	ProgramTitle  string        `json:"programTitle"`
-	TotalCourses  int           `json:"totalCourses"`
-	DoneCourses   int           `json:"doneCourses"`
-	TotalLessons  int           `json:"totalLessons"`
-	DoneLessons   int           `json:"doneLessons"`
-	ReviewCount   int           `json:"reviewCount"`
-	TotalHours    float64       `json:"totalHours"`
-	CompletionPct float64       `json:"completionPct"`
-	TotalMinutes  int           `json:"totalMinutes"`
-	ActiveTimers  int           `json:"activeTimers"`
-	NextUp        *NextUpLesson `json:"nextUp"`
-	Courses       []CourseStats `json:"courses"`
+	ProgramID     string        `json:"programId" validate:"required"`
+	ProgramTitle  string        `json:"programTitle" validate:"required"`
+	TotalCourses  int           `json:"totalCourses" validate:"required"`
+	DoneCourses   int           `json:"doneCourses" validate:"required"`
+	TotalLessons  int           `json:"totalLessons" validate:"required"`
+	DoneLessons   int           `json:"doneLessons" validate:"required"`
+	ReviewCount   int           `json:"reviewCount" validate:"required"`
+	TotalHours    float64       `json:"totalHours" validate:"required"`
+	CompletionPct float64       `json:"completionPct" validate:"required"`
+	TotalMinutes  int           `json:"totalMinutes" validate:"required"`
+	ActiveTimers  int           `json:"activeTimers" validate:"required"`
+	NextUp        *NextUpLesson `json:"nextUp,omitempty"`
+	Courses       []CourseStats `json:"courses" validate:"required"`
 }

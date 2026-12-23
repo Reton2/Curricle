@@ -3,8 +3,7 @@
 // @title           Curricle API
 // @version         1.0
 // @description     Curriculum as code REST API for YAML-defined syllabi, mastery progress, study sessions, stopwatches, checkpoints, and statistics.
-// @BasePath        /api/v1
-// @schemes         http https
+// @servers         /api/v1
 package rest
 
 import (
@@ -17,7 +16,7 @@ import (
 	ginSwagger "github.com/swaggo/gin-swagger"
 
 	"github.com/Reton2/Curricle/pkg/service"
-	_ "github.com/Reton2/Curricle/rest/docs" // registers generated Swagger spec
+	"github.com/Reton2/Curricle/rest/docs" // registers generated OpenAPI 3.1 spec
 	"github.com/Reton2/Curricle/rest/handlers/auth"
 	"github.com/Reton2/Curricle/rest/handlers/checkpoint"
 	"github.com/Reton2/Curricle/rest/handlers/curriculum"
@@ -50,7 +49,14 @@ func NewServer(svcs service.Services, cfg Config, baseLogger zerolog.Logger) *Se
 		securityMiddleware(cfg),
 	)
 
-	engine.GET("/swagger/*any", ginSwagger.WrapHandler(swaggerFiles.Handler))
+	swaggerHandler := ginSwagger.WrapHandler(swaggerFiles.Handler)
+	engine.GET("/swagger/*any", func(c *gin.Context) {
+		if c.Param("any") == "/doc.json" {
+			c.Data(http.StatusOK, "application/json; charset=utf-8", []byte(docs.SwaggerInfo.ReadDoc()))
+			return
+		}
+		swaggerHandler(c)
+	})
 
 	v1 := engine.Group("/api/v1")
 
