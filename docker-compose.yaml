@@ -4,6 +4,9 @@ services:
     container_name: curricle
     restart: unless-stopped
     environment:
+      PUID: ${PUID:-1000}
+      PGID: ${PGID:-1000}
+      TZ: ${TZ:-UTC}
       DATABASE_URL: ${DATABASE_URL:-file:/data/db/curricle.db}
       CURRICULUM_DIR: /data/curriculum
       CURRICULUM_REMOTE_DIR: /data/remote-curriculum
