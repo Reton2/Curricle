@@ -3,62 +3,116 @@ import { RouterLink } from '@angular/router';
 import { Taxonomies } from '../../../core/api/models/curriculum.model';
 import { CourseStats } from '../../../core/api/models/stats.model';
 
+const TAB_TOP_COLOR: Record<string, string> = {
+  blue: 'border-t-sky-700 dark:border-t-sky-500',
+  violet: 'border-t-violet-700 dark:border-t-violet-400',
+  emerald: 'border-t-emerald-800 dark:border-t-emerald-500',
+  amber: 'border-t-amber-700 dark:border-t-amber-500',
+  indigo: 'border-t-indigo-700 dark:border-t-indigo-400',
+  rose: 'border-t-rose-700 dark:border-t-rose-400',
+  teal: 'border-t-teal-700 dark:border-t-teal-400',
+  cyan: 'border-t-cyan-700 dark:border-t-cyan-400',
+  orange: 'border-t-orange-700 dark:border-t-orange-400',
+  slate: 'border-t-stone-500 dark:border-t-stone-400',
+};
+
 @Component({
   selector: 'app-course-folio-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
   imports: [RouterLink],
   template: `
-    <a
-      [routerLink]="['/courses', course().slug]"
-      class="group flex h-full flex-col justify-between rounded-lg border border-[var(--rule-strong)] bg-[var(--surface)] p-5 transition hover:border-[var(--accent)] hover:shadow-sm"
-    >
-      <div>
-        <div class="mb-2 flex items-center justify-between gap-2 text-xs text-[var(--ink-subtle)]">
-          <span class="small-caps font-mono">{{ trackLabel() }} · {{ levelLabel() }}</span>
-          @if (isCompleted()) {
-            <span class="ink-stamp">Completed</span>
-          } @else {
-            <span class="font-mono">{{ course().durationWeeks }}w · {{ course().estimatedHours }}h</span>
-          }
-        </div>
-
-        <h3
-          class="font-serif text-lg font-semibold leading-snug text-[var(--ink)] transition group-hover:text-[var(--accent)]"
+    <a [routerLink]="['/courses', course().slug]" class="group block">
+      <div class="flex items-end justify-between pl-2">
+        <div
+          class="inline-flex items-center gap-2 rounded-t-md border border-t-[3px] border-b-0 border-[var(--rule)] bg-[var(--surface)] px-3 py-1 font-mono text-[10px] tracking-wider uppercase transition group-hover:border-[var(--rule-strong)]"
+          [class]="tabTopClass()"
         >
-          {{ course().title }}
-        </h3>
-
-        <div class="mt-2 flex flex-wrap gap-1.5 text-[11px]">
-          <span
-            class="rounded bg-[var(--surface-muted)] px-2 py-0.5 text-[var(--ink-muted)]"
-          >
-            {{ planLabel() }}
-          </span>
-          @if (course().prereqState !== 'none') {
-            <span
-              class="rounded px-2 py-0.5 font-medium"
-              [class]="prereqBadgeClass()"
-            >
-              {{ prereqBadgeText() }}
-            </span>
-          }
-          @if (course().needsReview > 0) {
-            <span class="rounded bg-amber-100 px-2 py-0.5 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200">
-              {{ course().needsReview }} review
-            </span>
-          }
+          <span class="font-bold text-[var(--ink)]">{{ course().courseId }}</span>
+          <span class="text-[var(--rule-strong)]">·</span>
+          <span class="text-[var(--ink-muted)]">{{ trackLabel() }}</span>
         </div>
+        <span class="pr-2 pb-1 font-mono text-[10px] tracking-wider text-[var(--ink-subtle)] uppercase">
+          {{ planLabel() }}
+        </span>
       </div>
 
-      <div class="mt-5">
-        <div class="mb-1.5 flex items-center justify-between text-xs text-[var(--ink-muted)]">
-          <span>{{ course().doneLessons }} / {{ course().totalLessons }} lessons</span>
-          <span class="font-mono">{{ course().completionPct }}%</span>
-        </div>
-        <div class="h-1.5 w-full overflow-hidden rounded-full bg-[var(--surface-muted)]">
+      <div
+        class="relative flex min-h-[156px] flex-col justify-between overflow-hidden rounded-md rounded-tl-none border border-[var(--rule)] bg-[var(--surface)] p-5 transition group-hover:border-[var(--rule-strong)]"
+      >
+        @if (isOngoing()) {
+          <span
+            class="bookmark-ribbon absolute -top-px right-4 h-5 w-3.5 bg-[var(--accent)] opacity-85"
+            title="Active bookmark"
+            aria-hidden="true"
+          ></span>
+        }
+
+        <span
+          class="pointer-events-none absolute right-4 bottom-8 font-serif text-5xl font-bold text-[var(--rule)] opacity-70 select-none"
+          aria-hidden="true"
+        >
+          {{ folioNumber() }}
+        </span>
+
+        <div class="flex items-start justify-between gap-4">
+          <div class="min-w-0">
+            <h3
+              class="font-serif text-lg font-semibold tracking-tight text-[var(--ink)] underline decoration-transparent decoration-1 underline-offset-4 transition group-hover:text-[var(--accent)]"
+            >
+              {{ course().title }}
+            </h3>
+            <p class="mt-1.5 text-xs text-[var(--ink-muted)]">
+              {{ levelLabel() }} · {{ course().durationWeeks }} weeks · {{ course().estimatedHours }}h
+              @if (course().prerequisites.length > 0) {
+                <span class="text-[var(--ink-subtle)]">
+                  · Prereqs: {{ course().prerequisites.join(', ') }}
+                </span>
+              }
+            </p>
+          </div>
+
           <div
-            class="h-full rounded-full bg-[var(--accent)] transition-all"
+            class="flex min-h-[44px] min-w-[92px] shrink-0 flex-col items-center justify-center rounded-sm border border-[var(--rule)] bg-[var(--paper)] px-2.5 py-1.5 text-center"
+          >
+            @if (isCompleted()) {
+              <span class="ink-stamp">Completed</span>
+            } @else if (course().needsReview > 0) {
+              <span class="pencil-mark text-xs font-medium text-rose-700 dark:text-rose-400">
+                Review ({{ course().needsReview }})
+              </span>
+            } @else if (isOngoing()) {
+              <span class="pencil-mark text-xs text-[var(--ink-muted)]">In Progress</span>
+            } @else if (course().prereqState !== 'none') {
+              <span class="text-[10px] font-medium" [class]="prereqClass()">
+                {{ prereqLabel() }}
+              </span>
+            } @else {
+              <span class="font-mono text-[10px] tracking-widest text-[var(--ink-subtle)] uppercase">
+                Ready
+              </span>
+            }
+          </div>
+        </div>
+
+        <div
+          class="relative z-10 mt-5 flex items-center justify-between border-t border-[var(--rule)] pt-2.5 font-mono text-[11px] tabular-nums"
+        >
+          <span class="text-[var(--ink-muted)]">
+            {{ course().doneLessons }}/{{ course().totalLessons }} lessons
+          </span>
+          <span
+            class="font-semibold"
+            [class]="isCompleted() ? 'text-[var(--stamp-blue)]' : 'text-[var(--ink-muted)]'"
+          >
+            {{ Math.round(course().completionPct) }}%
+          </span>
+        </div>
+
+        <div class="absolute right-0 bottom-0 left-0 h-[2px] bg-[var(--rule)]">
+          <div
+            class="h-full transition-all duration-300"
+            [class]="isCompleted() ? 'bg-[var(--stamp-blue)]' : 'bg-[var(--accent)]'"
             [style.width.%]="course().completionPct"
           ></div>
         </div>
@@ -67,11 +121,21 @@ import { CourseStats } from '../../../core/api/models/stats.model';
   `,
 })
 export class CourseFolioCardComponent {
+  readonly Math = Math;
   readonly course = input.required<CourseStats>();
+  readonly orderNumber = input.required<number>();
   readonly taxonomies = input.required<Taxonomies>();
+
+  readonly folioNumber = computed(() => String(this.orderNumber()).padStart(2, '0'));
 
   readonly isCompleted = computed(
     () => this.course().totalLessons > 0 && this.course().doneLessons === this.course().totalLessons
+  );
+
+  readonly isOngoing = computed(
+    () =>
+      !this.isCompleted() &&
+      (this.course().inProgress > 0 || this.course().doneLessons > 0 || this.course().needsReview > 0)
   );
 
   readonly trackLabel = computed(
@@ -84,27 +148,32 @@ export class CourseFolioCardComponent {
     () => this.taxonomies().levels[this.course().level]?.label ?? this.course().level
   );
 
-  readonly prereqBadgeText = computed(() => {
+  readonly tabTopClass = computed(() => {
+    const accent = this.taxonomies().tracks[this.course().track]?.accent ?? 'slate';
+    return TAB_TOP_COLOR[accent] ?? TAB_TOP_COLOR['slate'];
+  });
+
+  readonly prereqLabel = computed(() => {
     switch (this.course().prereqState) {
       case 'met':
         return 'Prereqs met';
       case 'in_progress':
         return 'Prereqs in progress';
       case 'unmet':
-        return `Needs ${this.course().missingPrereqs.join(', ')}`;
+        return 'Has prereqs';
       default:
         return '';
     }
   });
 
-  readonly prereqBadgeClass = computed(() => {
+  readonly prereqClass = computed(() => {
     switch (this.course().prereqState) {
       case 'met':
-        return 'bg-[var(--accent-soft)] text-[var(--accent)]';
+        return 'text-[var(--accent)]';
       case 'in_progress':
-        return 'bg-amber-100 text-amber-800 dark:bg-amber-900/40 dark:text-amber-200';
+        return 'text-amber-800 dark:text-amber-400';
       default:
-        return 'bg-[var(--surface-muted)] text-[var(--ink-subtle)]';
+        return 'text-[var(--ink-subtle)]';
     }
   });
 }

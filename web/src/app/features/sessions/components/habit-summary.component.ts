@@ -20,7 +20,7 @@ import { WeeklyHabitBucket } from '../sessions.store';
           <div class="space-y-1.5">
             <div class="flex h-20 items-end rounded bg-[var(--surface-muted)] p-1">
               <div
-                class="w-full rounded-xs bg-[var(--accent)] transition-all"
+                class="w-full rounded-sm bg-[var(--accent)] transition-all"
                 [style.height.%]="w.pctOfTarget"
               ></div>
             </div>

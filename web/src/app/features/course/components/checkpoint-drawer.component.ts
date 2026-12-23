@@ -11,7 +11,7 @@ import { KatexPipe } from '../../../shared/pipes/katex.pipe';
   imports: [FormsModule, KatexPipe],
   template: `
     <div
-      class="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-xs"
+      class="fixed inset-0 z-50 flex justify-end bg-black/40 backdrop-blur-sm"
       (click)="closed.emit()"
     >
       <aside

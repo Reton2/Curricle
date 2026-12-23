@@ -1,4 +1,5 @@
-import { ChangeDetectionStrategy, Component, effect, inject, input, OnChanges } from '@angular/core';
+import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
 import { ActivatedRoute, RouterLink } from '@angular/router';
 import { CheckpointDrawerComponent } from './components/checkpoint-drawer.component';
 import { CourseFrontMatterComponent } from './components/course-front-matter.component';
@@ -49,7 +50,7 @@ import { CourseStore } from './course.store';
             }
           </section>
 
-          <section class="rounded-lg border border-[var(--accent)]/40 bg-[var(--accent-soft)] p-5">
+          <section class="rounded-md border border-[var(--accent)] bg-[var(--accent-soft)] p-5">
             <div class="small-caps font-mono text-xs font-semibold text-[var(--accent)]">Capstone</div>
             <h2 class="mt-1 font-serif text-xl font-semibold text-[var(--ink)]">
               {{ course.capstone.title }}
@@ -71,12 +72,19 @@ import { CourseStore } from './course.store';
     }
   `,
 })
-export class CoursePage implements OnChanges {
-  readonly slug = input.required<string>();
+export class CoursePage {
   readonly store = inject(CourseStore);
   private readonly route = inject(ActivatedRoute);
+  private readonly destroyRef = inject(DestroyRef);
 
   constructor() {
+    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
+      const slug = params.get('slug');
+      if (slug) {
+        this.store.load(slug);
+      }
+    });
+
     effect(() => {
       if (!this.store.loading()) {
         const frag = this.route.snapshot.fragment;
@@ -87,11 +95,5 @@ export class CoursePage implements OnChanges {
         }
       }
     });
-  }
-
-  ngOnChanges(): void {
-    if (this.slug()) {
-      this.store.load(this.slug());
-    }
   }
 }
