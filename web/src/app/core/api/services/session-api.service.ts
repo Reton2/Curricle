@@ -1,12 +1,12 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { ApiConfiguration } from '@curricle/api/api-configuration';
+import { ApiConfiguration } from '@reton2/curricle-api/api-configuration';
 import {
   sessionsGet,
   sessionsIdDelete,
   sessionsIdPatch,
   sessionsPost,
-} from '@curricle/api/functions';
+} from '@reton2/curricle-api/functions';
 import { map, Observable } from 'rxjs';
 import { SessionRequest, StudySession } from '../models/tracking.model';
 

@@ -1,7 +1,7 @@
 import { HttpClient } from '@angular/common/http';
 import { inject, Injectable, signal } from '@angular/core';
-import { ApiConfiguration } from '@curricle/api/api-configuration';
-import { authStatusGet } from '@curricle/api/functions';
+import { ApiConfiguration } from '@reton2/curricle-api/api-configuration';
+import { authStatusGet } from '@reton2/curricle-api/functions';
 import { catchError, firstValueFrom, map, of } from 'rxjs';
 import { AuthStatus } from '../api/models/tracking.model';
 

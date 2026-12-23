@@ -10,4 +10,4 @@ export type {
   DtosStopTimerResult as StopTimerResult,
   DtosStudySession as StudySession,
   DtosUpsertProgressRequest as UpsertProgressRequest,
-} from '@curricle/api/models';
+} from '@reton2/curricle-api/models';

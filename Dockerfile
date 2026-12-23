@@ -3,7 +3,10 @@ FROM node:24-alpine AS web-builder
 WORKDIR /web
 ENV CI=true
 COPY web/package*.json ./
-RUN npm ci --no-audit --no-fund
+RUN --mount=type=secret,id=npm_token \
+  printf "@reton2:registry=https://npm.pkg.github.com\n//npm.pkg.github.com/:_authToken=%s\n" "$(cat /run/secrets/npm_token)" > .npmrc \
+  && npm ci --no-audit --no-fund \
+  && rm -f .npmrc
 COPY web/ ./
 RUN npm run build
 
