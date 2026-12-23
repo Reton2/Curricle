@@ -28,25 +28,25 @@ import { ResourceLinkComponent } from '../../../shared/ui/resource-link.componen
           </div>
         }
 
-        @if (course().prerequisite_skills.length > 0) {
+        @if (course().prerequisiteSkills.length > 0) {
           <div>
             <h3 class="ui-section-heading">Prerequisite Skills</h3>
             <ul class="mt-2 list-disc space-y-1 pl-5 text-[var(--ink)]">
-              @for (skill of course().prerequisite_skills; track skill) {
+              @for (skill of course().prerequisiteSkills; track skill) {
                 <li [innerHTML]="skill | katex"></li>
               }
             </ul>
           </div>
         }
 
-        @if (course().supplementary_resources.length > 0) {
+        @if (course().supplementaryResources.length > 0) {
           <div>
             <h3 class="ui-section-heading">Supplementary Resources</h3>
             <ul class="mt-2 space-y-1.5 text-[var(--ink)]">
-              @for (ref of course().supplementary_resources; track ref.resource_id) {
+              @for (ref of course().supplementaryResources; track ref.resourceId) {
                 <li>
                   <app-resource-link
-                    [resourceId]="ref.resource_id"
+                    [resourceId]="ref.resourceId"
                     [resourcesById]="resourcesById()"
                     [note]="ref.focus"
                   />
@@ -56,14 +56,14 @@ import { ResourceLinkComponent } from '../../../shared/ui/resource-link.componen
           </div>
         }
 
-        @if (course().optional_open_courses.length > 0) {
+        @if (course().optionalOpenCourses.length > 0) {
           <div>
             <h3 class="ui-section-heading">Optional Open Courses</h3>
             <ul class="mt-2 space-y-1.5 text-[var(--ink)]">
-              @for (ref of course().optional_open_courses; track ref.resource_id) {
+              @for (ref of course().optionalOpenCourses; track ref.resourceId) {
                 <li>
                   <app-resource-link
-                    [resourceId]="ref.resource_id"
+                    [resourceId]="ref.resourceId"
                     [resourcesById]="resourcesById()"
                     [showInstitution]="true"
                   />

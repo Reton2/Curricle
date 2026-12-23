@@ -18,8 +18,8 @@ const NODE_ICON: Record<ObjectiveStatus, AppIconName> = {
 
 const NODE_STYLE: Record<ObjectiveStatus, string> = {
   done: 'border-[var(--accent)] bg-[var(--accent)] text-white',
-  in_progress: 'border-amber-600 bg-[var(--surface)] text-amber-700 dark:text-amber-400',
-  review: 'border-rose-600 bg-[var(--surface)] text-rose-700 dark:text-rose-400',
+  in_progress: 'border-[var(--warn)] bg-[var(--surface)] text-[var(--warn)]',
+  review: 'border-[var(--danger)] bg-[var(--surface)] text-[var(--danger)]',
   todo: 'border-[var(--rule-strong)] bg-[var(--surface)] text-[var(--ink-subtle)]',
 };
 
@@ -64,8 +64,8 @@ const NODE_STYLE: Record<ObjectiveStatus, string> = {
               />
               <span>§ {{ sectionLabel() }}</span>
             </button>
-            @if (lesson().estimated_hours !== undefined) {
-              <span uiBadge>{{ lesson().estimated_hours }}h</span>
+            @if (lesson().estimatedHours !== undefined) {
+              <span uiBadge>{{ lesson().estimatedHours }}h</span>
             }
           </div>
           <h3
@@ -142,14 +142,14 @@ export class LessonFolioItemComponent {
   readonly program = input<Program | null>(null);
   readonly resourcesById = input.required<Record<string, IndexedResource | undefined>>();
   readonly status = input<ObjectiveStatus>('todo');
-  readonly confidence = input<number | null>(null);
+  readonly confidence = input<number | undefined>(undefined);
   readonly loggedMinutes = input<number>(0);
   readonly activeTimer = input<ActiveTimer | undefined>(undefined);
   readonly checkpointCount = input<number>(0);
   readonly collapsed = input<boolean>(false);
 
   readonly toggleCollapse = output<void>();
-  readonly progressChanged = output<{ status: ObjectiveStatus; confidence: number | null }>();
+  readonly progressChanged = output<{ status: ObjectiveStatus; confidence?: number }>();
   readonly timerStarted = output<void>();
   readonly timerStopped = output<void>();
   readonly checkpointOpened = output<void>();
@@ -158,6 +158,6 @@ export class LessonFolioItemComponent {
   readonly nodeStyle = computed(() => NODE_STYLE[this.status()] ?? NODE_STYLE.todo);
 
   exerciseLabel(type: string): string {
-    return taxonomyLabel(this.program()?.taxonomies.exercise_types, type);
+    return taxonomyLabel(this.program()?.taxonomies.exerciseTypes, type);
   }
 }

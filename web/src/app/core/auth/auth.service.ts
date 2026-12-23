@@ -1,6 +1,8 @@
-import { inject, Injectable, signal } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { catchError, firstValueFrom, of } from 'rxjs';
+import { inject, Injectable, signal } from '@angular/core';
+import { ApiConfiguration } from '@curricle/api/api-configuration';
+import { authStatusGet } from '@curricle/api/functions';
+import { catchError, firstValueFrom, map, of } from 'rxjs';
 import { AuthStatus } from '../api/models/tracking.model';
 
 /**
@@ -11,6 +13,7 @@ import { AuthStatus } from '../api/models/tracking.model';
 @Injectable({ providedIn: 'root' })
 export class AuthService {
   private readonly http = inject(HttpClient);
+  private readonly config = inject(ApiConfiguration);
 
   readonly enabled = signal(false);
   readonly authenticated = signal(false);
@@ -18,9 +21,10 @@ export class AuthService {
 
   async init(): Promise<void> {
     const status = await firstValueFrom(
-      this.http
-        .get<AuthStatus>('/api/v1/auth/status')
-        .pipe(catchError(() => of<AuthStatus>({ enabled: false, authenticated: false })))
+      authStatusGet(this.http, this.config.rootUrl).pipe(
+        map((r) => r.body),
+        catchError(() => of<AuthStatus>({ enabled: false, authenticated: false }))
+      )
     );
     this.enabled.set(status.enabled);
     this.authenticated.set(status.authenticated);
@@ -28,10 +32,10 @@ export class AuthService {
   }
 
   login(): void {
-    window.location.href = '/api/v1/auth/login';
+    window.location.href = `${this.config.rootUrl}/auth/login`;
   }
 
   logout(): void {
-    window.location.href = '/api/v1/auth/logout';
+    window.location.href = `${this.config.rootUrl}/auth/logout`;
   }
 }

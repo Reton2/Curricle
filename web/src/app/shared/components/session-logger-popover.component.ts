@@ -25,11 +25,7 @@ import { SessionLoggerFormComponent } from './session-logger-form.component';
         <ng-icon name="lucidePlus" class="text-base" aria-hidden="true" />
       </button>
 
-      <app-session-logger-form
-        [active]="open()"
-        (saved)="open.set(false)"
-        (manageClicked)="open.set(false)"
-      />
+      <app-session-logger-form (saved)="open.set(false)" (manageClicked)="open.set(false)" />
     </app-popover>
   `,
 })

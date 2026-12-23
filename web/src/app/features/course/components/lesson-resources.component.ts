@@ -16,10 +16,10 @@ import { ResourceLinkComponent } from '../../../shared/ui/resource-link.componen
           Readings
         </h4>
         <ul class="mt-1.5 space-y-1.5 text-sm leading-relaxed text-[var(--ink)]">
-          @for (r of lesson().readings; track r.resource_id + '-' + $index) {
+          @for (r of lesson().readings; track r.resourceId + '-' + $index) {
             <li>
               <app-resource-link
-                [resourceId]="r.resource_id"
+                [resourceId]="r.resourceId"
                 [resourcesById]="resourcesById()"
                 [note]="r.sections"
               />
@@ -29,23 +29,23 @@ import { ResourceLinkComponent } from '../../../shared/ui/resource-link.componen
       </div>
     }
 
-    @if (lesson().optional_open_courses.length > 0 || lesson().videos.length > 0) {
+    @if (lesson().optionalOpenCourses.length > 0 || lesson().videos.length > 0) {
       <details class="ui-disclosure">
         <summary
           class="cursor-pointer font-mono text-xs font-semibold text-[var(--ink-muted)] hover:text-[var(--ink)]"
         >
           Optional Open Courses &amp; Videos ({{
-            lesson().optional_open_courses.length + lesson().videos.length
+            lesson().optionalOpenCourses.length + lesson().videos.length
           }})
         </summary>
         <ul class="mt-2.5 space-y-1.5 text-[var(--ink)]">
-          @for (ref of lesson().optional_open_courses; track ref.resource_id + '-' + $index) {
+          @for (ref of lesson().optionalOpenCourses; track ref.resourceId + '-' + $index) {
             <li>
               <span uiBadge tone="surface" class="mr-1.5 text-[var(--accent)]">
-                {{ resourceInstitution(ref.resource_id) }}
+                {{ resourceInstitution(ref.resourceId) }}
               </span>
               <app-resource-link
-                [resourceId]="ref.resource_id"
+                [resourceId]="ref.resourceId"
                 [resourcesById]="resourcesById()"
                 [note]="ref.sections"
               />

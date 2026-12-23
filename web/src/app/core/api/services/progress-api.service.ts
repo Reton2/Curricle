@@ -1,22 +1,24 @@
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { ApiConfiguration } from '@curricle/api/api-configuration';
+import { progressGet, progressPut } from '@curricle/api/functions';
 import { map, Observable } from 'rxjs';
 import { ObjectiveProgress, UpsertProgressRequest } from '../models/tracking.model';
 
 @Injectable({ providedIn: 'root' })
 export class ProgressApiService {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/v1/progress';
+  private readonly config = inject(ApiConfiguration);
 
   list(courseId?: string): Observable<ObjectiveProgress[]> {
-    let params = new HttpParams();
-    if (courseId) params = params.set('courseId', courseId);
-    return this.http
-      .get<{ progress: ObjectiveProgress[] }>(this.base, { params })
-      .pipe(map((r) => r.progress));
+    return progressGet(this.http, this.config.rootUrl, courseId ? { courseId } : undefined).pipe(
+      map((r) => r.body.progress)
+    );
   }
 
   upsert(req: UpsertProgressRequest): Observable<ObjectiveProgress> {
-    return this.http.put<{ saved: ObjectiveProgress }>(this.base, req).pipe(map((r) => r.saved));
+    return progressPut(this.http, this.config.rootUrl, { body: req }).pipe(
+      map((r) => r.body.saved)
+    );
   }
 }

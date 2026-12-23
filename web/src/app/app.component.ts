@@ -23,9 +23,16 @@ import { ToastContainerComponent } from './layout/toast-container.component';
   host: { class: 'block min-h-screen' },
   template: `
     <div class="flex min-h-screen flex-col">
+      <a
+        href="#main-content"
+        class="sr-only focus:not-sr-only focus:fixed focus:top-3 focus:left-3 focus:z-50 focus:rounded-md focus:bg-[var(--accent)] focus:px-3 focus:py-2 focus:text-xs focus:font-medium focus:text-white"
+      >
+        Skip to content
+      </a>
+
       <app-header [programTitle]="program()?.title ?? 'Curricle'" />
 
-      <main class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
+      <main id="main-content" class="mx-auto w-full max-w-6xl flex-1 px-4 py-8 sm:px-6">
         <router-outlet />
       </main>
 

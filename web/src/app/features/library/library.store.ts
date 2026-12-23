@@ -25,7 +25,7 @@ export class LibraryStore {
   readonly selectedCourse = signal('');
 
   readonly kinds = computed(() => {
-    const tax = this.program()?.taxonomies.resource_kinds;
+    const tax = this.program()?.taxonomies.resourceKinds;
     const seen = new Set(this.resources().map((r) => r.resource.kind));
     return Array.from(seen).map((id) => ({ id, label: taxonomyLabel(tax, id) }));
   });
@@ -36,7 +36,7 @@ export class LibraryStore {
     const courseId = this.selectedCourse();
     return this.resources().filter((item) => {
       if (kind && item.resource.kind !== kind) return false;
-      if (courseId && !item.used_by.some((u) => u.course_id === courseId)) return false;
+      if (courseId && !item.usedBy.some((u) => u.courseId === courseId)) return false;
       if (q) {
         const hay = [
           item.resource.title,
@@ -84,6 +84,6 @@ export class LibraryStore {
   }
 
   kindLabel(kind: string): string {
-    return taxonomyLabel(this.program()?.taxonomies.resource_kinds, kind);
+    return taxonomyLabel(this.program()?.taxonomies.resourceKinds, kind);
   }
 }

@@ -24,7 +24,7 @@ export class SessionsStore {
 
   readonly loading = signal(true);
   readonly error = signal<string | null>(null);
-  readonly busyId = signal<number | null>(null);
+  readonly busyIds = signal<ReadonlySet<number>>(new Set());
   readonly program = signal<Program | null>(null);
   readonly courses = signal<Course[]>([]);
   readonly sessions = signal<StudySession[]>([]);
@@ -43,7 +43,7 @@ export class SessionsStore {
     });
   });
 
-  readonly weeklyTargetHours = computed(() => this.program()?.weekly_hour_target ?? 10);
+  readonly weeklyTargetHours = computed(() => this.program()?.weeklyHourTarget ?? 10);
 
   readonly courseMap = computed(() => {
     const map = new Map<string, Course>();
@@ -88,11 +88,13 @@ export class SessionsStore {
   }
 
   prependSession(saved: StudySession): void {
-    this.sessions.update((list) => sortSessionsDesc([saved, ...list]));
+    this.sessions.update((list) =>
+      sortSessionsDesc([saved, ...list.filter((s) => s.id !== saved.id)])
+    );
   }
 
   updateSession(id: number, req: SessionRequest, onDone?: () => void): void {
-    this.busyId.set(id);
+    this.setBusy(id, true);
     this.error.set(null);
     this.sessionApi
       .update(id, req)
@@ -102,18 +104,18 @@ export class SessionsStore {
           this.sessions.update((list) =>
             sortSessionsDesc(list.map((s) => (s.id === id ? saved : s)))
           );
-          this.busyId.set(null);
+          this.setBusy(id, false);
           onDone?.();
         },
         error: () => {
           this.error.set('Could not save changes. Check your values and try again.');
-          this.busyId.set(null);
+          this.setBusy(id, false);
         },
       });
   }
 
   deleteSession(id: number, onDone?: () => void): void {
-    this.busyId.set(id);
+    this.setBusy(id, true);
     this.error.set(null);
     this.sessionApi
       .delete(id)
@@ -121,14 +123,23 @@ export class SessionsStore {
       .subscribe({
         next: () => {
           this.sessions.update((list) => list.filter((s) => s.id !== id));
-          this.busyId.set(null);
+          this.setBusy(id, false);
           onDone?.();
         },
         error: () => {
           this.error.set('Could not delete session. Please try again.');
-          this.busyId.set(null);
+          this.setBusy(id, false);
           this.toast.error('Failed to delete study session.');
         },
       });
+  }
+
+  private setBusy(id: number, busy: boolean): void {
+    this.busyIds.update((prev) => {
+      const next = new Set(prev);
+      if (busy) next.add(id);
+      else next.delete(id);
+      return next;
+    });
   }
 }

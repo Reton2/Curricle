@@ -39,7 +39,7 @@ import { CourseExtraInfoComponent } from './course-extra-info.component';
           <span>{{ trackLabel() }}</span>
           <span class="text-[var(--rule-strong)]">·</span>
           <span>
-            {{ levelLabel() }} · {{ course().duration_weeks }}w · {{ course().total_hours }}h
+            {{ levelLabel() }} · {{ course().durationWeeks }}w · {{ course().totalHours }}h
           </span>
         </div>
 
@@ -71,7 +71,7 @@ import { CourseExtraInfoComponent } from './course-extra-info.component';
         <div>
           <h2 class="ui-section-heading">Learning Outcomes</h2>
           <ul class="mt-3 list-disc space-y-1.5 pl-5 text-sm leading-relaxed text-[var(--ink)]">
-            @for (lo of course().learning_outcomes; track lo) {
+            @for (lo of course().learningOutcomes; track lo) {
               <li [innerHTML]="lo | katex"></li>
             }
           </ul>
@@ -80,10 +80,10 @@ import { CourseExtraInfoComponent } from './course-extra-info.component';
         <div>
           <h2 class="ui-section-heading">Primary Resources</h2>
           <ul class="mt-3 space-y-2 text-sm leading-relaxed text-[var(--ink)]">
-            @for (ref of course().primary_resources; track ref.resource_id) {
+            @for (ref of course().primaryResources; track ref.resourceId) {
               <li>
                 <app-resource-link
-                  [resourceId]="ref.resource_id"
+                  [resourceId]="ref.resourceId"
                   [resourcesById]="resourcesById()"
                   [note]="ref.focus"
                 />
@@ -118,9 +118,9 @@ export class CourseFrontMatterComponent {
     const c = this.course();
     return (
       c.aims.length > 0 ||
-      c.prerequisite_skills.length > 0 ||
-      c.supplementary_resources.length > 0 ||
-      c.optional_open_courses.length > 0
+      c.prerequisiteSkills.length > 0 ||
+      c.supplementaryResources.length > 0 ||
+      c.optionalOpenCourses.length > 0
     );
   });
 }

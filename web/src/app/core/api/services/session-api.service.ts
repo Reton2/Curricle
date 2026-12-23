@@ -1,34 +1,41 @@
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { ApiConfiguration } from '@curricle/api/api-configuration';
+import {
+  sessionsGet,
+  sessionsIdDelete,
+  sessionsIdPatch,
+  sessionsPost,
+} from '@curricle/api/functions';
 import { map, Observable } from 'rxjs';
 import { SessionRequest, StudySession } from '../models/tracking.model';
 
 @Injectable({ providedIn: 'root' })
 export class SessionApiService {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/v1/sessions';
+  private readonly config = inject(ApiConfiguration);
 
   list(courseId?: string): Observable<StudySession[]> {
-    let params = new HttpParams();
-    if (courseId) params = params.set('courseId', courseId);
-    return this.http
-      .get<{ sessions: StudySession[] }>(this.base, { params })
-      .pipe(map((r) => r.sessions));
+    return sessionsGet(this.http, this.config.rootUrl, courseId ? { courseId } : undefined).pipe(
+      map((r) => r.body.sessions)
+    );
   }
 
   create(req: SessionRequest): Observable<StudySession> {
-    return this.http.post<{ saved: StudySession }>(this.base, req).pipe(map((r) => r.saved));
+    return sessionsPost(this.http, this.config.rootUrl, { body: req }).pipe(
+      map((r) => r.body.saved)
+    );
   }
 
   update(id: number, req: SessionRequest): Observable<StudySession> {
-    return this.http
-      .patch<{ saved: StudySession }>(`${this.base}/${id}`, req)
-      .pipe(map((r) => r.saved));
+    return sessionsIdPatch(this.http, this.config.rootUrl, { id, body: req }).pipe(
+      map((r) => r.body.saved)
+    );
   }
 
   delete(id: number): Observable<StudySession> {
-    return this.http
-      .delete<{ deleted: StudySession }>(`${this.base}/${id}`)
-      .pipe(map((r) => r.deleted));
+    return sessionsIdDelete(this.http, this.config.rootUrl, { id }).pipe(
+      map((r) => r.body.deleted)
+    );
   }
 }

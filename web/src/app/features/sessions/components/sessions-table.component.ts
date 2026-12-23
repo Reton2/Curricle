@@ -1,8 +1,8 @@
 import { ChangeDetectionStrategy, Component, input, output } from '@angular/core';
 import { Course } from '../../../core/api/models/curriculum.model';
-import { StudySession } from '../../../core/api/models/tracking.model';
+import { SessionRequest, StudySession } from '../../../core/api/models/tracking.model';
 import { UiButtonDirective } from '../../../shared/ui';
-import { DraftSession, SessionRowEditComponent } from './session-row-edit.component';
+import { SessionRowEditComponent } from './session-row-edit.component';
 
 @Component({
   selector: 'app-sessions-table',
@@ -27,16 +27,13 @@ import { DraftSession, SessionRowEditComponent } from './session-row-edit.compon
         </thead>
         <tbody class="divide-y divide-[var(--rule)]">
           @for (s of sessions(); track s.id) {
-            @if (editingId() === s.id && draft(); as d) {
+            @if (editingId() === s.id) {
               <tr
                 app-session-row-edit
-                [draft]="d"
+                [session]="s"
                 [courses]="courses()"
-                [lessons]="lessonsForCourse(d.courseId)"
-                [busy]="busyId() === s.id"
-                (patched)="draftPatched.emit($event)"
-                (courseChanged)="draftCourseChanged.emit($event)"
-                (saved)="saveRequested.emit()"
+                [busy]="busyIds().has(s.id)"
+                (saved)="saveRequested.emit({ id: s.id, req: $event })"
                 (cancelled)="cancelRequested.emit()"
               ></tr>
             } @else {
@@ -78,7 +75,7 @@ import { DraftSession, SessionRowEditComponent } from './session-row-edit.compon
                       uiButton
                       variant="ghost"
                       size="sm"
-                      [disabled]="busyId() === s.id"
+                      [disabled]="busyIds().has(s.id)"
                       (click)="editRequested.emit(s)"
                     >
                       Edit
@@ -88,7 +85,7 @@ import { DraftSession, SessionRowEditComponent } from './session-row-edit.compon
                       uiButton
                       variant="danger"
                       size="sm"
-                      [disabled]="busyId() === s.id"
+                      [disabled]="busyIds().has(s.id)"
                       (click)="deleteRequested.emit(s.id)"
                     >
                       Delete
@@ -108,23 +105,14 @@ export class SessionsTableComponent {
   readonly courses = input.required<Course[]>();
   readonly courseMap = input.required<Map<string, Course>>();
   readonly editingId = input<number | null>(null);
-  readonly draft = input<DraftSession | null>(null);
-  readonly busyId = input<number | null>(null);
+  readonly busyIds = input<ReadonlySet<number>>(new Set());
 
   readonly editRequested = output<StudySession>();
   readonly deleteRequested = output<number>();
-  readonly draftPatched = output<Partial<DraftSession>>();
-  readonly draftCourseChanged = output<string>();
-  readonly saveRequested = output<void>();
+  readonly saveRequested = output<{ id: number; req: SessionRequest }>();
   readonly cancelRequested = output<void>();
 
   courseTitle(courseId: string): string {
     return this.courseMap().get(courseId)?.title ?? courseId;
-  }
-
-  lessonsForCourse(courseId: string): string[] {
-    const course = this.courseMap().get(courseId);
-    if (!course) return [];
-    return (course.weeks ?? []).flatMap((w) => (w.lessons ?? []).map((l) => l.id));
   }
 }

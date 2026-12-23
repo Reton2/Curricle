@@ -54,7 +54,7 @@ const PAGE_SIZE = 12;
                 <span>Curricle · Study Catalog · Rev. {{ prog.version }}</span>
                 <span>
                   {{ st.totalCourses }} Volumes · {{ st.totalHours }} Hrs ·
-                  {{ prog.weekly_hour_target }}h/Wk
+                  {{ prog.weeklyHourTarget }}h/Wk
                 </span>
               </div>
 

@@ -58,7 +58,7 @@ const STATUS_LIST: ReadonlyArray<{ value: ObjectiveStatus; label: string }> = [
             [attr.aria-pressed]="confidence() === n"
             class="h-6 w-6 cursor-pointer rounded text-xs font-semibold tabular-nums transition"
             [class]="
-              confidence() !== null && n <= (confidence() ?? 0)
+              confidence() !== undefined && n <= (confidence() ?? 0)
                 ? 'bg-[var(--accent)] text-white'
                 : 'text-[var(--ink-muted)] hover:bg-[var(--surface-muted)] hover:text-[var(--ink)]'
             "
@@ -72,8 +72,8 @@ const STATUS_LIST: ReadonlyArray<{ value: ObjectiveStatus; label: string }> = [
 })
 export class ObjectiveControlsComponent {
   readonly status = input<ObjectiveStatus>('todo');
-  readonly confidence = input<number | null>(null);
-  readonly changed = output<{ status: ObjectiveStatus; confidence: number | null }>();
+  readonly confidence = input<number | undefined>(undefined);
+  readonly changed = output<{ status: ObjectiveStatus; confidence?: number }>();
 
   readonly statuses = STATUS_LIST;
   readonly statusTone = computed<StatusDotTone>(() => STATUS_DOT_TONE[this.status()] ?? 'neutral');
@@ -83,7 +83,7 @@ export class ObjectiveControlsComponent {
   }
 
   selectConfidence(n: number): void {
-    const next = this.confidence() === n ? null : n;
+    const next = this.confidence() === n ? undefined : n;
     this.changed.emit({ status: this.status(), confidence: next });
   }
 }

@@ -37,9 +37,7 @@ export interface WeekBucket {
             >
               <div
                 class="w-full transition-all duration-300"
-                [class]="
-                  b.hitTarget ? 'bg-[var(--accent)]' : 'bg-stone-500/70 dark:bg-stone-400/60'
-                "
+                [class]="b.hitTarget ? 'bg-[var(--accent)]' : 'bg-[var(--ink-subtle)]/60'"
                 [style.height.%]="b.barPct"
               ></div>
             </div>

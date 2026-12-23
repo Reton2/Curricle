@@ -87,7 +87,7 @@ const TAB_TOP_COLOR: Record<string, string> = {
             @if (isCompleted()) {
               <span class="ink-stamp">Completed</span>
             } @else if (course().needsReview > 0) {
-              <span class="pencil-mark text-xs font-medium text-rose-700 dark:text-rose-400">
+              <span class="pencil-mark text-xs font-medium text-[var(--danger)]">
                 Review ({{ course().needsReview }})
               </span>
             } @else if (isOngoing()) {
@@ -176,7 +176,7 @@ export class CourseFolioCardComponent {
       case 'met':
         return 'text-[var(--accent)]';
       case 'in_progress':
-        return 'text-amber-800 dark:text-amber-400';
+        return 'text-[var(--warn)]';
       default:
         return 'text-[var(--ink-subtle)]';
     }

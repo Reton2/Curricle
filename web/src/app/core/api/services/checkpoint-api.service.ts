@@ -1,27 +1,28 @@
+import { HttpClient } from '@angular/common/http';
 import { inject, Injectable } from '@angular/core';
-import { HttpClient, HttpParams } from '@angular/common/http';
+import { ApiConfiguration } from '@curricle/api/api-configuration';
+import { checkpointsGet, checkpointsIdDelete, checkpointsPost } from '@curricle/api/functions';
 import { map, Observable } from 'rxjs';
 import { CheckpointLog, CreateCheckpointRequest } from '../models/tracking.model';
 
 @Injectable({ providedIn: 'root' })
 export class CheckpointApiService {
   private readonly http = inject(HttpClient);
-  private readonly base = '/api/v1/checkpoints';
+  private readonly config = inject(ApiConfiguration);
 
   list(opts?: { courseId?: string; objectiveId?: string }): Observable<CheckpointLog[]> {
-    let params = new HttpParams();
-    if (opts?.courseId) params = params.set('courseId', opts.courseId);
-    if (opts?.objectiveId) params = params.set('objectiveId', opts.objectiveId);
-    return this.http.get<{ logs: CheckpointLog[] }>(this.base, { params }).pipe(map((r) => r.logs));
+    return checkpointsGet(this.http, this.config.rootUrl, opts).pipe(map((r) => r.body.logs));
   }
 
   create(req: CreateCheckpointRequest): Observable<CheckpointLog> {
-    return this.http.post<{ saved: CheckpointLog }>(this.base, req).pipe(map((r) => r.saved));
+    return checkpointsPost(this.http, this.config.rootUrl, { body: req }).pipe(
+      map((r) => r.body.saved)
+    );
   }
 
   delete(id: number): Observable<CheckpointLog> {
-    return this.http
-      .delete<{ deleted: CheckpointLog }>(`${this.base}/${id}`)
-      .pipe(map((r) => r.deleted));
+    return checkpointsIdDelete(this.http, this.config.rootUrl, { id }).pipe(
+      map((r) => r.body.deleted)
+    );
   }
 }

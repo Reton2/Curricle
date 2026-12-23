@@ -1,6 +1,17 @@
-import { ChangeDetectionStrategy, Component, HostListener, input, output } from '@angular/core';
+import {
+  AfterViewInit,
+  ChangeDetectionStrategy,
+  Component,
+  ElementRef,
+  HostListener,
+  input,
+  OnDestroy,
+  output,
+  viewChild,
+} from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { UiButtonDirective } from './button.directive';
+import { focusFirstIn, trapFocusOnTab } from './focus-trap';
 
 @Component({
   selector: 'app-drawer',
@@ -11,17 +22,19 @@ import { UiButtonDirective } from './button.directive';
     <div class="fixed inset-0 z-50 flex justify-end">
       <button
         type="button"
-        aria-label="Close panel"
+        aria-hidden="true"
         tabindex="-1"
         class="fixed inset-0 cursor-default border-0 bg-black/40 p-0 backdrop-blur-sm"
         (click)="closed.emit()"
       ></button>
 
       <aside
+        #panel
         role="dialog"
         aria-modal="true"
+        tabindex="-1"
         [attr.aria-label]="ariaLabel()"
-        class="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[var(--rule-strong)] bg-[var(--surface)] p-6 shadow-xl"
+        class="relative z-10 flex h-full w-full max-w-md flex-col border-l border-[var(--rule-strong)] bg-[var(--surface)] p-6 shadow-xl focus:outline-none"
       >
         <div class="flex items-start justify-between gap-4 border-b border-[var(--rule)] pb-4">
           <div class="min-w-0 flex-1">
@@ -46,12 +59,30 @@ import { UiButtonDirective } from './button.directive';
     </div>
   `,
 })
-export class DrawerComponent {
+export class DrawerComponent implements AfterViewInit, OnDestroy {
   readonly ariaLabel = input<string>('Side panel');
   readonly closed = output<void>();
+
+  private readonly panelRef = viewChild<ElementRef<HTMLElement>>('panel');
+  private readonly previouslyFocused = document.activeElement as HTMLElement | null;
+
+  ngAfterViewInit(): void {
+    const panel = this.panelRef()?.nativeElement;
+    if (panel) focusFirstIn(panel);
+  }
+
+  ngOnDestroy(): void {
+    this.previouslyFocused?.focus?.();
+  }
 
   @HostListener('document:keydown.escape')
   onEscape(): void {
     this.closed.emit();
+  }
+
+  @HostListener('document:keydown.tab', ['$event'])
+  onTab(event: Event): void {
+    const panel = this.panelRef()?.nativeElement;
+    if (panel) trapFocusOnTab(panel, event);
   }
 }

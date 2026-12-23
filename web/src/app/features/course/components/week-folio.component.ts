@@ -35,7 +35,7 @@ import { LessonFolioItemComponent } from './lesson-folio-item.component';
         <span
           class="ml-auto shrink-0 font-mono text-xs font-medium tracking-wider text-[var(--ink-muted)] uppercase tabular-nums"
         >
-          Week {{ weekLabel(week().week) }} · {{ week().estimated_hours }}h
+          Week {{ weekLabel(week().week) }} · {{ week().estimatedHours }}h
         </span>
       </div>
 
@@ -52,7 +52,7 @@ import { LessonFolioItemComponent } from './lesson-folio-item.component';
             [program]="program()"
             [resourcesById]="resourcesById()"
             [status]="lessonStatus(lesson.id)"
-            [confidence]="progressMap()[lesson.id]?.confidence ?? null"
+            [confidence]="progressMap()[lesson.id]?.confidence"
             [loggedMinutes]="minutesByLesson()[lesson.id] ?? 0"
             [activeTimer]="activeTimerMap()[lesson.id]"
             [checkpointCount]="(checkpointsByLesson()[lesson.id] ?? []).length"
@@ -86,7 +86,7 @@ export class WeekFolioComponent {
   readonly progressChanged = output<{
     lessonId: string;
     status: ObjectiveStatus;
-    confidence: number | null;
+    confidence?: number;
   }>();
   readonly timerStarted = output<string>();
   readonly timerStopped = output<string>();

@@ -45,16 +45,16 @@ import { UiBadgeDirective, UiCardDirective, UiLinkDirective } from '../../../sha
         </p>
       </div>
 
-      @if (item().used_by.length > 0) {
+      @if (item().usedBy.length > 0) {
         <div class="mt-3 flex flex-wrap gap-1.5">
-          @for (u of item().used_by; track u.course_id) {
+          @for (u of item().usedBy; track u.courseId) {
             <a
-              [routerLink]="['/courses', u.course_slug]"
+              [routerLink]="['/courses', u.courseSlug]"
               uiBadge
               tone="muted"
               class="px-2 transition hover:text-[var(--accent)]"
             >
-              {{ u.course_title }}
+              {{ u.courseTitle }}
             </a>
           }
         </div>

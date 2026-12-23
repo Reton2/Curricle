@@ -5,7 +5,13 @@ import tseslint from 'typescript-eslint';
 
 export default tseslint.config(
   {
-    ignores: ['dist/**', '.angular/**', 'node_modules/**', 'coverage/**'],
+    ignores: [
+      'dist/**',
+      '.angular/**',
+      'node_modules/**',
+      'coverage/**',
+      'src/app/core/api/generated/**',
+    ],
   },
   {
     files: ['**/*.ts'],
@@ -45,6 +51,7 @@ export default tseslint.config(
           varsIgnorePattern: '^_',
         },
       ],
+      'no-console': ['error', { allow: ['error'] }],
     },
   },
   {

@@ -119,10 +119,10 @@ export class CoursePage {
       this.lastScrolledCourseId = course.id;
       const targetId = this.route.snapshot.fragment || this.store.focusLessonId();
       if (targetId) {
-        const timer = setTimeout(() => {
+        const frame = requestAnimationFrame(() => {
           document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
-        }, 50);
-        onCleanup(() => clearTimeout(timer));
+        });
+        onCleanup(() => cancelAnimationFrame(frame));
       }
     });
   }

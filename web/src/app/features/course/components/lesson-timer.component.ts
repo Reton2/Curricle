@@ -1,14 +1,4 @@
-import {
-  ChangeDetectionStrategy,
-  ChangeDetectorRef,
-  Component,
-  effect,
-  inject,
-  input,
-  NgZone,
-  output,
-  signal,
-} from '@angular/core';
+import { ChangeDetectionStrategy, Component, effect, input, output, signal } from '@angular/core';
 import { NgIcon } from '@ng-icons/core';
 import { ActiveTimer } from '../../../core/api/models/tracking.model';
 import { UiButtonDirective } from '../../../shared/ui';
@@ -45,9 +35,6 @@ import { UiButtonDirective } from '../../../shared/ui';
   `,
 })
 export class LessonTimerComponent {
-  private readonly ngZone = inject(NgZone);
-  private readonly cdr = inject(ChangeDetectorRef);
-
   readonly activeTimer = input<ActiveTimer | undefined>(undefined);
   readonly loggedMinutes = input<number>(0);
   readonly started = output<void>();
@@ -72,14 +59,7 @@ export class LessonTimerComponent {
       };
 
       update();
-      // Tick outside Angular so the stopwatch does not trigger app-wide CD every second
-      const intervalId = this.ngZone.runOutsideAngular(() =>
-        setInterval(() => {
-          update();
-          this.cdr.detectChanges();
-        }, 1000)
-      );
-
+      const intervalId = setInterval(update, 1000);
       onCleanup(() => clearInterval(intervalId));
     });
   }
