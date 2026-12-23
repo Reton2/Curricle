@@ -66,7 +66,7 @@ Check [`examples/sample-curriculum/`](examples/sample-curriculum/) for a full wo
 Validate your YAML before mounting it:
 
 ```bash
-npm run validate -- /path/to/my-curriculum
+make validate DIR=/path/to/my-curriculum
 ```
 
 Point `CURRICULUM_PATH` in `.env` at your folder and restart:
@@ -103,25 +103,39 @@ Set `CURRICULUM_TOKEN` if the release requires Bearer authentication (e.g. a pri
 | `APP_PORT` | `4321` | Host port exposed by Docker Compose |
 | `APP_HOST` | *(unset)* | Optional hostname to enforce via `Host` and CSRF `Origin` checks behind a reverse proxy |
 
+## API & TypeScript Client
+
+- Interactive OpenAPI / Swagger UI is served at `/swagger/index.html` (spec JSON at `/swagger/doc.json`, source in `rest/docs/swagger.json`).
+- On every release, GitHub Actions generates a fresh Angular/TypeScript client from `rest/docs/swagger.json` using `ng-openapi-gen` and publishes it to GitHub Packages as **`@reton2/curricle-api`**.
+
 ## Local development
 
-Requires Node.js 22.23.4+.
+Requires **Go 1.24.4+** and **Node.js 24+** (see [`web/.nvmrc`](web/.nvmrc)). Common tasks are wrapped in the root [`Makefile`](Makefile):
 
 ```bash
-npm install
-npm run db:migrate
-npm run dev
+make web-install   # install Angular dependencies (npm ci)
+make run           # start Go API server
+make web-start     # start Angular dev server (proxies /api and /swagger)
 ```
 
-| Command | Description |
+| Target | Description |
 | --- | --- |
-| `npm run dev` | Start dev server |
-| `npm run test` | Run Vitest suite |
-| `npm run check` | Typecheck with `astro check` |
-| `npm run validate -- <dir>` | Validate a curriculum directory |
-| `npm run db:generate` | Generate Drizzle SQLite migrations |
-| `npm run db:migrate` | Apply migrations |
-| `npm run build` | Build production server |
+| `make build` / `make build-all` | Build the Go binary (or cross-compile for Linux, macOS, and Windows) |
+| `make run` | Start the REST API server (and serve built SPA if `STATIC_DIR` is set) |
+| `make validate DIR=<path>` | Validate a YAML curriculum directory |
+| `make test` | Run Go test suite |
+| `make lint` | Run Go linter (`golangci-lint run`) |
+| `make mocks` | Regenerate Go mocks (`mockery`) |
+| `make swagger` | Regenerate OpenAPI 3.1 docs (`rest/docs`) |
+| `make api-gen` | Regenerate the Angular API client (`web/src/app/core/api/generated`) |
+| `make web-format` | Check frontend formatting with Prettier |
+| `make web-lint` | Lint Angular TypeScript and templates with ESLint |
+| `make web-typecheck` | Typecheck the frontend (`tsc --noEmit`) |
+| `make web-test` | Run Vitest unit tests |
+| `make web-build` | Build production frontend into `web/dist/curricle-web` |
+| `make web-check` | Run all frontend checks (`web-format`, `web-lint`, `web-typecheck`, `web-test`, `web-build`) |
+| `make pre-commit` | Run `lint`, `test`, and `web-check` |
+| `make clean` | Remove build artifacts (`bin/`, `web/dist`, `web/.angular`) |
 
 ## License
 
