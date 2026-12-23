@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.0](https://github.com/Reton2/Curricle/compare/v0.5.0...v0.6.0) (2026-12-23)
+
+
+### Features
+
+* update next up banner ([#21](https://github.com/Reton2/Curricle/issues/21)) ([40bc9a9](https://github.com/Reton2/Curricle/commit/40bc9a96b5762f1825c7412853f3ca5d6df8265f))
+
 ## [0.5.0](https://github.com/Reton2/Curricle/compare/v0.4.3...v0.5.0) (2026-12-23)
 
 
