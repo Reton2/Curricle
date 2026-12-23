@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.3.0](https://github.com/Reton2/Curricle/compare/v0.2.1...v0.3.0) (2026-12-23)
+
+
+### Features
+
+* **ui:** Fallback page for errors ([#3](https://github.com/Reton2/Curricle/issues/3)) ([c15073b](https://github.com/Reton2/Curricle/commit/c15073bd8e5e55427f1b19eade2a60ac193e6a9b))
+
 ## [0.2.1](https://github.com/Reton2/Curricle/compare/v0.2.0...v0.2.1) (2026-12-23)
 
 
