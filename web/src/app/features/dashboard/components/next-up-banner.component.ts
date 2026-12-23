@@ -1,4 +1,4 @@
-import { ChangeDetectionStrategy, Component, input } from '@angular/core';
+import { ChangeDetectionStrategy, Component, computed, effect, input, signal } from '@angular/core';
 import { RouterLink } from '@angular/router';
 import { NgIcon } from '@ng-icons/core';
 import { NextUpLesson } from '../../../core/api/models/stats.model';
@@ -28,9 +28,15 @@ import { UiCardDirective } from '../../../shared/ui';
         <div
           class="flex flex-wrap items-center gap-2 font-mono text-[11px] font-semibold tracking-wider text-[var(--accent)] uppercase"
         >
-          <span>
-            {{ next().status === 'in_progress' ? 'Open Bookmark · Continue' : 'Next in Queue' }}
-          </span>
+          @if (next().timerStartedAt) {
+            <span class="inline-flex items-center gap-1">
+              <ng-icon name="lucideClock" class="text-[11px]" aria-hidden="true" />
+              <span>{{ label() }}</span>
+              <span class="tabular-nums">({{ elapsedLabel() }})</span>
+            </span>
+          } @else {
+            <span>{{ label() }}</span>
+          }
           <span class="text-[var(--rule-strong)]">·</span>
           <span>{{ next().courseId }}</span>
           <span class="text-[var(--rule-strong)]">·</span>
@@ -53,4 +59,42 @@ import { UiCardDirective } from '../../../shared/ui';
 })
 export class NextUpBannerComponent {
   readonly next = input.required<NextUpLesson>();
+
+  readonly elapsedLabel = signal('00:00');
+
+  readonly label = computed(() => {
+    if (this.next().timerStartedAt) {
+      return 'Timer Running · Resume';
+    }
+    switch (this.next().status) {
+      case 'in_progress':
+        return 'Open Bookmark · Continue';
+      case 'review':
+        return 'Marked for Review';
+      default:
+        return 'Next in Queue';
+    }
+  });
+
+  constructor() {
+    effect((onCleanup) => {
+      const startedAt = this.next().timerStartedAt;
+      if (!startedAt) {
+        this.elapsedLabel.set('00:00');
+        return;
+      }
+
+      const startedMs = Date.parse(startedAt);
+      const update = () => {
+        const secs = Math.max(0, Math.floor((Date.now() - startedMs) / 1000));
+        const mins = Math.floor(secs / 60);
+        const rem = secs % 60;
+        this.elapsedLabel.set(`${String(mins).padStart(2, '0')}:${String(rem).padStart(2, '0')}`);
+      };
+
+      update();
+      const intervalId = setInterval(update, 1000);
+      onCleanup(() => clearInterval(intervalId));
+    });
+  }
 }
