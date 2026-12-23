@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.4.2](https://github.com/Reton2/Curricle/compare/v0.4.1...v0.4.2) (2026-12-23)
+
+
+### Bug Fixes
+
+* **docker:** install zip and unzip in builder stage for tests ([#10](https://github.com/Reton2/Curricle/issues/10)) ([f4d94b2](https://github.com/Reton2/Curricle/commit/f4d94b2804e16b9a75e08e6b20fea85439ef75f7))
+
 ## [0.4.1](https://github.com/Reton2/Curricle/compare/v0.4.0...v0.4.1) (2026-12-23)
 
 
