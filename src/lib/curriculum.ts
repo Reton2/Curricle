@@ -28,7 +28,7 @@ const resourceEntrySchema = z.object({
   edition: z.string(),
   isbn: z.string().optional(),
   access: z.string(),
-  url: z.url().nullable(),
+  url: z.url({ protocol: /^https?$/ }).nullable(),
 });
 
 const programFileSchema = z.object({

@@ -122,4 +122,23 @@ capstone:
       fs.rmSync(tmpDir, { recursive: true, force: true });
     }
   });
+
+  it('rejects non-http(s) resource URLs such as javascript: and data:', () => {
+    const tmpDir = fs.mkdtempSync(path.join(os.tmpdir(), 'curricle-xss-url-'));
+    try {
+      fs.mkdirSync(path.join(tmpDir, 'courses'));
+      const baseProgram = fs.readFileSync(
+        path.resolve('examples/sample-curriculum/program.yaml'),
+        'utf8'
+      );
+      for (const badUrl of ['javascript:alert(1)', 'data:text/html,<script>alert(1)</script>']) {
+        const replaced = baseProgram.replace(/url:\s*"?https:\/\/[^\n"]+?"?/, `url: "${badUrl}"`);
+        expect(replaced).not.toBe(baseProgram);
+        fs.writeFileSync(path.join(tmpDir, 'program.yaml'), replaced);
+        expect(() => loadCurriculumFromDir(tmpDir)).toThrow();
+      }
+    } finally {
+      fs.rmSync(tmpDir, { recursive: true, force: true });
+    }
+  });
 });
