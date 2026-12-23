@@ -3,6 +3,7 @@ package stats
 import (
 	"context"
 	"math"
+	"time"
 
 	"github.com/Reton2/Curricle/pkg/domain"
 	"github.com/Reton2/Curricle/pkg/dtos"
@@ -66,7 +67,7 @@ func (s *Service) Get(ctx context.Context) (dtos.ProgramStats, error) {
 		CompletionPct: roundPct(agg.totalDone, agg.totalLessons),
 		TotalMinutes:  totalMinutes,
 		ActiveTimers:  len(timerRows),
-		NextUp:        findNextUp(courses, statusByLesson),
+		NextUp:        findNextUp(courses, statusByLesson, timerRows),
 		Courses:       agg.courses,
 	}, nil
 }
@@ -210,28 +211,50 @@ func evaluatePrereqs(prereqs []string, byID map[string]dtos.CourseStats) ([]stri
 	return missing, anyProgress
 }
 
-func findNextUp(courses []dtos.Course, statusByLesson map[string]dtos.ObjectiveStatus) *dtos.NextUpLesson {
-	for _, want := range []dtos.ObjectiveStatus{dtos.StatusInProgress, dtos.StatusTodo} {
-		if found := findFirstLessonWithStatus(courses, statusByLesson, want); found != nil {
+func findNextUp(
+	courses []dtos.Course,
+	statusByLesson map[string]dtos.ObjectiveStatus,
+	timerRows []dtos.ActiveTimer,
+) *dtos.NextUpLesson {
+	timerByLesson := indexTimersByLesson(timerRows)
+	if len(timerByLesson) > 0 {
+		if found := findFirstLesson(courses, statusByLesson, func(id string, _ dtos.ObjectiveStatus) bool {
+			_, ok := timerByLesson[id]
+			return ok
+		}); found != nil {
+			started := timerByLesson[found.LessonID]
+			found.TimerStartedAt = &started
+			return found
+		}
+	}
+	for _, want := range []dtos.ObjectiveStatus{dtos.StatusInProgress, dtos.StatusReview, dtos.StatusTodo} {
+		if found := findFirstLesson(courses, statusByLesson, func(_ string, st dtos.ObjectiveStatus) bool {
+			return st == want
+		}); found != nil {
 			return found
 		}
 	}
 	return nil
 }
 
-func findFirstLessonWithStatus(
+func indexTimersByLesson(rows []dtos.ActiveTimer) map[string]time.Time {
+	out := make(map[string]time.Time, len(rows))
+	for _, t := range rows {
+		out[t.LessonID] = t.StartedAt
+	}
+	return out
+}
+
+func findFirstLesson(
 	courses []dtos.Course,
 	statusByLesson map[string]dtos.ObjectiveStatus,
-	want dtos.ObjectiveStatus,
+	match func(lessonID string, status dtos.ObjectiveStatus) bool,
 ) *dtos.NextUpLesson {
 	for _, c := range courses {
 		for _, w := range c.Weeks {
 			for _, l := range w.Lessons {
-				st := statusByLesson[l.ID]
-				if st == "" {
-					st = dtos.StatusTodo
-				}
-				if st == want {
+				st := lessonStatus(statusByLesson, l.ID)
+				if match(l.ID, st) {
 					return &dtos.NextUpLesson{
 						CourseSlug:  c.Slug,
 						CourseID:    c.ID,
@@ -246,6 +269,13 @@ func findFirstLessonWithStatus(
 		}
 	}
 	return nil
+}
+
+func lessonStatus(statusByLesson map[string]dtos.ObjectiveStatus, lessonID string) dtos.ObjectiveStatus {
+	if st := statusByLesson[lessonID]; st != "" {
+		return st
+	}
+	return dtos.StatusTodo
 }
 
 func roundPct(done, total int) float64 {

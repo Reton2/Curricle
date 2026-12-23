@@ -382,6 +382,8 @@ components:
           type: string
         status:
           $ref: '#/components/schemas/dtos.ObjectiveStatus'
+        timerStartedAt:
+          type: string
         week:
           type: integer
       required:
