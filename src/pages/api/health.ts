@@ -9,9 +9,7 @@ export const GET: APIRoute = async () => {
     await getDbClient().execute('SELECT 1');
     return jsonResponse({ status: 'ok', programId: program.id, courses: courses.length });
   } catch (err) {
-    return jsonResponse(
-      { status: 'error', message: err instanceof Error ? err.message : 'Health check failed' },
-      503
-    );
+    console.error('[curricle] Health check failed:', err);
+    return jsonResponse({ status: 'error', message: 'Health check failed' }, 503);
   }
 };
