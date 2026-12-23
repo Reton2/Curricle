@@ -22,7 +22,7 @@ COPY --from=builder /app/drizzle ./drizzle
 COPY --from=builder /app/scripts ./scripts
 COPY --from=builder /app/examples ./examples
 
-RUN apk add --no-cache bash curl unzip && mkdir -p /data/db /data/curriculum /data/remote-curriculum && chown node:node /data/db /data/curriculum /data/remote-curriculum
+RUN apk add --no-cache unzip && mkdir -p /data/db /data/curriculum /data/remote-curriculum && chown node:node /data/db /data/curriculum /data/remote-curriculum
 USER node
 EXPOSE 4321
-CMD ["sh", "-c", "./scripts/fetch-curriculum.sh && node ./scripts/migrate.mjs && node ./dist/server/entry.mjs"]
+CMD ["sh", "-c", "node ./scripts/fetch-curriculum.mjs && node ./scripts/migrate.mjs && node ./dist/server/entry.mjs"]
