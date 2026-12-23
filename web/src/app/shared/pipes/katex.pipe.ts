@@ -11,30 +11,33 @@ function escapeHtml(text: string): string {
     .replaceAll("'", '&#39;');
 }
 
+function renderMath(expr: string, displayMode: boolean, fallback: string): string {
+  try {
+    return katex.renderToString(expr, {
+      displayMode,
+      throwOnError: false,
+      trust: false,
+    });
+  } catch {
+    return escapeHtml(fallback);
+  }
+}
+
 function renderInlineMath(input: string): string {
   if (!input) return '';
-  // Match $$...$$ (display) or $...$ (inline)
-  const tokenRe = /\$\$([\s\S]+?)\$\$|\$([^$\n]+?)\$/g;
-  let out = '';
-  let lastIndex = 0;
-
-  for (const match of input.matchAll(tokenRe)) {
-    const index = match.index ?? 0;
-    out += escapeHtml(input.slice(lastIndex, index));
-    const displayExpr = match[1];
-    const inlineExpr = match[2];
-    const expr = displayExpr ?? inlineExpr ?? '';
-    const displayMode = displayExpr !== undefined;
-    try {
-      out += katex.renderToString(expr, { displayMode, throwOnError: false });
-    } catch {
-      out += escapeHtml(match[0]);
-    }
-    lastIndex = index + match[0].length;
-  }
-
-  out += escapeHtml(input.slice(lastIndex));
-  return out;
+  // Match display math ($$...$$) before inline math ($...$)
+  const parts = input.split(/(\$\$[\s\S]+?\$\$|\$[^$]+\$)/g);
+  return parts
+    .map((part) => {
+      if (part.startsWith('$$') && part.endsWith('$$') && part.length > 4) {
+        return renderMath(part.slice(2, -2).trim(), true, part);
+      }
+      if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {
+        return renderMath(part.slice(1, -1).trim(), false, part);
+      }
+      return escapeHtml(part);
+    })
+    .join('');
 }
 
 @Pipe({

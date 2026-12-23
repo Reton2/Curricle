@@ -14,6 +14,7 @@ import { CurriculumApiService } from '../../core/api/services/curriculum-api.ser
 import { ProgressApiService } from '../../core/api/services/progress-api.service';
 import { SessionApiService } from '../../core/api/services/session-api.service';
 import { StopwatchApiService } from '../../core/api/services/stopwatch-api.service';
+import { SessionEventsService } from '../../core/services/session-events.service';
 import { ToastService } from '../../core/services/toast.service';
 
 @Injectable()
@@ -23,6 +24,7 @@ export class CourseStore {
   private readonly sessionApi = inject(SessionApiService);
   private readonly stopwatchApi = inject(StopwatchApiService);
   private readonly checkpointApi = inject(CheckpointApiService);
+  private readonly sessionEvents = inject(SessionEventsService);
   private readonly toast = inject(ToastService);
   private readonly destroyRef = inject(DestroyRef);
 
@@ -58,6 +60,26 @@ export class CourseStore {
   readonly completionPct = computed(() => {
     const total = this.totalLessons();
     return total > 0 ? Math.round((this.doneLessons() / total) * 100) : 0;
+  });
+
+  // Auto-focus priority: in_progress > review > todo; stay at top if all todo or all done
+  readonly focusLessonId = computed<string | null>(() => {
+    const course = this.course();
+    if (!course) return null;
+    const allLessons = course.weeks.flatMap((w) => w.lessons);
+    if (allLessons.length === 0) return null;
+
+    const map = this.progressMap();
+    const statuses = allLessons.map((l) => map[l.id]?.status ?? 'todo');
+    const allTodo = statuses.every((s) => s === 'todo');
+    const allDone = statuses.every((s) => s === 'done');
+    if (allTodo || allDone) return null;
+
+    for (const priority of ['in_progress', 'review', 'todo'] as const) {
+      const idx = statuses.indexOf(priority);
+      if (idx !== -1) return allLessons[idx].id;
+    }
+    return null;
   });
 
   constructor() {
@@ -101,6 +123,16 @@ export class CourseStore {
         this.applyCheckpoints(checkpoints);
         this.loading.set(false);
       });
+
+    this.sessionEvents.sessionCreated$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((saved) => {
+        if (saved.courseId !== this.course()?.id) return;
+        this.minutesByLesson.update((m) => ({
+          ...m,
+          [saved.lessonId]: (m[saved.lessonId] ?? 0) + saved.minutes,
+        }));
+      });
   }
 
   load(slug: string): void {
@@ -108,44 +140,54 @@ export class CourseStore {
   }
 
   updateProgress(lessonId: string, status: ObjectiveStatus, confidence: number | null): void {
-    this.progressApi.upsert({ objectiveId: lessonId, status, confidence }).subscribe({
-      next: (saved) => {
-        this.progressMap.update((m) => ({ ...m, [saved.objectiveId]: saved }));
-      },
-      error: () => this.toast.error('Failed to save lesson progress.'),
-    });
+    this.progressApi
+      .upsert({ objectiveId: lessonId, status, confidence })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (saved) => {
+          this.progressMap.update((m) => ({ ...m, [saved.objectiveId]: saved }));
+        },
+        error: () => this.toast.error('Failed to save lesson progress.'),
+      });
   }
 
   startTimer(lessonId: string): void {
-    this.stopwatchApi.start({ lessonId }).subscribe({
-      next: (timer) => {
-        this.activeTimerMap.update((m) => ({ ...m, [timer.lessonId]: timer }));
-      },
-      error: () => this.toast.error('Failed to start timer.'),
-    });
+    this.stopwatchApi
+      .start({ lessonId })
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (timer) => {
+          this.activeTimerMap.update((m) => ({ ...m, [timer.lessonId]: timer }));
+        },
+        error: () => this.toast.error('Failed to start timer.'),
+      });
   }
 
   stopTimer(lessonId: string): void {
-    this.stopwatchApi.stop(lessonId).subscribe({
-      next: ({ saved, elapsedMinutes }) => {
-        this.activeTimerMap.update((m) => {
-          const next = { ...m };
-          delete next[lessonId];
-          return next;
-        });
-        this.minutesByLesson.update((m) => ({
-          ...m,
-          [saved.lessonId]: (m[saved.lessonId] ?? 0) + elapsedMinutes,
-        }));
-        this.toast.info(`Logged ${elapsedMinutes}m study session.`);
-      },
-      error: () => this.toast.error('Failed to stop timer.'),
-    });
+    this.stopwatchApi
+      .stop(lessonId)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: ({ saved, elapsedMinutes }) => {
+          this.activeTimerMap.update((m) => {
+            const next = { ...m };
+            delete next[lessonId];
+            return next;
+          });
+          this.minutesByLesson.update((m) => ({
+            ...m,
+            [saved.lessonId]: (m[saved.lessonId] ?? 0) + elapsedMinutes,
+          }));
+          this.toast.info(`Logged ${elapsedMinutes}m study session.`);
+        },
+        error: () => this.toast.error('Failed to stop timer.'),
+      });
   }
 
   logCheckpoint(objectiveId: string, passed: boolean, reflection: string): void {
     this.checkpointApi
       .create({ objectiveId, passed, reflection: reflection.trim() || null })
+      .pipe(takeUntilDestroyed(this.destroyRef))
       .subscribe({
         next: (saved) => {
           this.checkpointsByLesson.update((m) => ({
@@ -158,15 +200,18 @@ export class CourseStore {
   }
 
   deleteCheckpoint(objectiveId: string, id: number): void {
-    this.checkpointApi.delete(id).subscribe({
-      next: () => {
-        this.checkpointsByLesson.update((m) => ({
-          ...m,
-          [objectiveId]: (m[objectiveId] ?? []).filter((c) => c.id !== id),
-        }));
-      },
-      error: () => this.toast.error('Failed to delete checkpoint log.'),
-    });
+    this.checkpointApi
+      .delete(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.checkpointsByLesson.update((m) => ({
+            ...m,
+            [objectiveId]: (m[objectiveId] ?? []).filter((c) => c.id !== id),
+          }));
+        },
+        error: () => this.toast.error('Failed to delete checkpoint log.'),
+      });
   }
 
   private applyProgress(rows: ObjectiveProgress[]): void {

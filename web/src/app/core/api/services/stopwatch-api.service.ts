@@ -23,9 +23,8 @@ export class StopwatchApiService {
   stop(lessonId: string, sessionDate?: string): Observable<StopTimerResult> {
     let params = new HttpParams();
     if (sessionDate) params = params.set('sessionDate', sessionDate);
-    return this.http.delete<StopTimerResult>(
-      `${this.base}/${encodeURIComponent(lessonId)}`,
-      { params }
-    );
+    return this.http.delete<StopTimerResult>(`${this.base}/${encodeURIComponent(lessonId)}`, {
+      params,
+    });
   }
 }

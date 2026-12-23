@@ -1,0 +1,33 @@
+{
+  "name": "curricle-web",
+  "root": "/Users/reton2/Code/Learning/Curricle/web",
+  "modules": {
+    "client": {
+      "/polyfills.js": "2dfffba20a3c293411b95bd55e77b891dc1896e5",
+      "/init-compiler.js": "a0c0cbd62e6f4e02b36fa77a4d062f8c3302222a",
+      "/init-testbed.js": "bc8b3f94e5207aec9dbd2563de447dcd123936ad",
+      "/chunk-SHTMZ5XJ.js": "7715c62dfd0db8cbbc35ff1a603d5018cfb42769",
+      "/vitest-mock-patch.js": "e7a173aa0c29d424ce7ee694fc97ac3517750ea4",
+      "/src/app/shared/pipes/katex.pipe.spec.ts": "2bb038a07062da9331c330b0edc4e48759db3a50",
+      "/src/app/core/utils/course-stats.spec.ts": "eda913e9202801b7bb9228dc3d709aecdfc557bc",
+      "/src/app/core/utils/date.spec.ts": "18c6a0536c40bd00f1c8e183b5e2057543b36262",
+      "/src/app/core/utils/pagination.spec.ts": "c3dc9a19aa080a335da9e16cd5a1cc62be68fb2c",
+      "/src/app/shared/pipes/roman-numeral.pipe.spec.ts": "43bb88189484bdd22aed4334872a2cbc4f0ad2bf",
+      "/src/app/core/services/toast.service.spec.ts": "eda22ab7edb51136545780823c752b8178ba33f6",
+      "/src/app/core/utils/number.spec.ts": "c3af96bd02c4733f9e075fd704b247e48f74464f"
+    }
+  },
+  "externalized": {
+    "client": {
+      "/node_modules/zone.js/fesm2015/zone.js": "/Users/reton2/Code/Learning/Curricle/web/node_modules/zone.js/fesm2015/zone.js",
+      "/node_modules/zone.js/fesm2015/zone-testing.js": "/Users/reton2/Code/Learning/Curricle/web/node_modules/zone.js/fesm2015/zone-testing.js",
+      "/node_modules/@angular/compiler/fesm2022/compiler.mjs": "/Users/reton2/Code/Learning/Curricle/web/node_modules/@angular/compiler/fesm2022/compiler.mjs",
+      "/node_modules/@angular/core/fesm2022/core.mjs": "/Users/reton2/Code/Learning/Curricle/web/node_modules/@angular/core/fesm2022/core.mjs",
+      "/node_modules/@angular/core/fesm2022/testing.mjs": "/Users/reton2/Code/Learning/Curricle/web/node_modules/@angular/core/fesm2022/testing.mjs",
+      "/node_modules/@angular/platform-browser/fesm2022/testing.mjs": "/Users/reton2/Code/Learning/Curricle/web/node_modules/@angular/platform-browser/fesm2022/testing.mjs",
+      "/node_modules/@angular/common/fesm2022/common.mjs": "/Users/reton2/Code/Learning/Curricle/web/node_modules/@angular/common/fesm2022/common.mjs",
+      "/node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs": "/Users/reton2/Code/Learning/Curricle/web/node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs",
+      "/node_modules/katex/dist/katex.mjs": "/Users/reton2/Code/Learning/Curricle/web/node_modules/katex/dist/katex.mjs"
+    }
+  }
+}

@@ -1,0 +1,101 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-SHTMZ5XJ.js");
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/testing.mjs", {"importedNames":["TestBed"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["SecurityContext"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs", {"importedNames":["DomSanitizer"]});
+const __vite_ssr_import_4__ = await __vite_ssr_import__("/node_modules/vitest/dist/index.js", {"importedNames":["describe","expect","it"]});
+const __vite_ssr_import_5__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["inject","Pipe"]});
+const __vite_ssr_import_6__ = await __vite_ssr_import__("/node_modules/@angular/platform-browser/fesm2022/platform-browser.mjs", {"importedNames":["DomSanitizer"]});
+const __vite_ssr_import_7__ = await __vite_ssr_import__("/node_modules/katex/dist/katex.mjs", {"importedNames":["default"]});
+const __vite_ssr_import_8__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs");
+
+// src/app/shared/pipes/katex.pipe.spec.ts
+
+
+
+
+// src/app/shared/pipes/katex.pipe.ts
+
+
+
+
+function escapeHtml(text) {
+	return text.replaceAll("&", "&amp;").replaceAll("<", "&lt;").replaceAll(">", "&gt;").replaceAll("\"", "&quot;").replaceAll("'", "&#39;");
+}
+function renderMath(expr, displayMode, fallback) {
+	try {
+		return __vite_ssr_import_7__.default.renderToString(expr, {
+			displayMode,
+			throwOnError: false,
+			trust: false
+		});
+	} catch (e) {
+		return escapeHtml(fallback);
+	}
+}
+function renderInlineMath(input) {
+	if (!input) return "";
+	const parts = input.split(/(\$\$[\s\S]+?\$\$|\$[^$]+\$)/g);
+	return parts.map((part) => {
+		if (part.startsWith("$$") && part.endsWith("$$") && part.length > 4) {
+			return renderMath(part.slice(2, -2).trim(), true, part);
+		};
+		if (part.startsWith("$") && part.endsWith("$") && part.length > 2) {
+			return renderMath(part.slice(1, -1).trim(), false, part);
+		};
+		return escapeHtml(part);
+	}).join("");
+}
+var KatexPipe = class _KatexPipe {
+	constructor() {
+		this.sanitizer = (0,__vite_ssr_import_5__.inject)((0,__vite_ssr_import_6__.DomSanitizer));
+	}
+	transform(value) {
+		if (!value) return "";
+		return this.sanitizer.bypassSecurityTrustHtml(renderInlineMath(value));
+	}
+	static {
+		this.ɵfac = function KatexPipe_Factory(__ngFactoryType__) {
+			return new (__ngFactoryType__ || _KatexPipe)();
+		};
+	}
+	static {
+		this.ɵpipe = /* @__PURE__ */ __vite_ssr_import_8__.ɵɵdefinePipe({
+			name: "katex",
+			type: _KatexPipe,
+			pure: true
+		});
+	}
+};
+(() => {
+	(typeof ngDevMode === "undefined" || ngDevMode) && __vite_ssr_import_8__.ɵsetClassMetadata(KatexPipe, [{
+		type: __vite_ssr_import_5__.Pipe,
+		args: [{
+			name: "katex",
+			standalone: true
+		}]
+	}], null, null);
+})();
+// src/app/shared/pipes/katex.pipe.spec.ts
+(0,__vite_ssr_import_4__.describe)("KatexPipe", () => {
+	(0,__vite_ssr_import_4__.it)("returns empty string for null or undefined input", () => {
+		__vite_ssr_import_1__.TestBed.configureTestingModule({ providers: [KatexPipe] });
+		const pipe = __vite_ssr_import_1__.TestBed.inject(KatexPipe);
+		(0,__vite_ssr_import_4__.expect)(pipe.transform(null)).toBe("");
+		(0,__vite_ssr_import_4__.expect)(pipe.transform(void 0)).toBe("");
+	});
+	(0,__vite_ssr_import_4__.it)("escapes raw HTML in plain text while rendering inline math", () => {
+		__vite_ssr_import_1__.TestBed.configureTestingModule({ providers: [KatexPipe] });
+		const pipe = __vite_ssr_import_1__.TestBed.inject(KatexPipe);
+		const sanitizer = __vite_ssr_import_1__.TestBed.inject((0,__vite_ssr_import_3__.DomSanitizer));
+		const rendered = pipe.transform("<script>alert(1)<\/script> $x^2$");
+		const html = sanitizer.sanitize(__vite_ssr_import_2__.SecurityContext.HTML, rendered) ?? "";
+		(0,__vite_ssr_import_4__.expect)(html).not.toContain("<script>");
+		(0,__vite_ssr_import_4__.expect)(html).toContain("&lt;script&gt;");
+		(0,__vite_ssr_import_4__.expect)(html).toContain("katex");
+	});
+});
+//# debugId=25427b7b-5631-5495-bb18-879c9e009b80
+//# sourceMappingURL=spec-app-shared-pipes-katex.pipe.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9Vc2Vycy9yZXRvbjIvQ29kZS9MZWFybmluZy9DdXJyaWNsZS93ZWIvc3JjL2FwcC9zaGFyZWQvcGlwZXMva2F0ZXgucGlwZS5zcGVjLnRzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiLCI5IiwiMTAiLCIxMSIsIjEyIl0sW10sWyI3IiwiOCIsIjkiLCIxMCIsIjExIiwiMTIiXSx7fSwiL2NodW5rLVNIVE1aNVhKLmpzIiwiL25vZGVfbW9kdWxlcy9AYW5ndWxhci9jb3JlL2Zlc20yMDIyL3Rlc3RpbmcubWpzIiwiL25vZGVfbW9kdWxlcy9AYW5ndWxhci9jb3JlL2Zlc20yMDIyL2NvcmUubWpzIiwiL25vZGVfbW9kdWxlcy9AYW5ndWxhci9wbGF0Zm9ybS1icm93c2VyL2Zlc20yMDIyL3BsYXRmb3JtLWJyb3dzZXIubWpzIiwiL25vZGVfbW9kdWxlcy92aXRlc3QvZGlzdC9pbmRleC5qcyIsIi9ub2RlX21vZHVsZXMva2F0ZXgvZGlzdC9rYXRleC5tanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;AAAA;AACA;AACA;AACA;ACHA;AACA;AACA;;;;;;;;;;;;;AAEA,SAAS,WAAW,MAAY;CAC9B,OAAO,KACJ,WAAW,KAAK,OAAO,EACvB,WAAW,KAAK,MAAM,EACtB,WAAW,KAAK,MAAM,EACtB,WAAW,MAAK,QAAQ,EACxB,WAAW,KAAK,OAAO;AAC5B;AAEA,SAAS,WAAW,MAAc,aAAsB,UAAgB;CACtE,IAAI;EACF,OAAO,8BAAM,eAAe,MAAM;GAChC;GACA,cAAc;GACd,OAAO;GACR;CACH,SAAQ;EACN,OAAO,WAAW,QAAQ;CAC5B;AACF;AAEA,SAAS,iBAAiB,OAAa;CACrC,IAAI,CAAC,OAAO,OAAO;CAEnB,MAAM,QAAQ,MAAM,MAAM,+BAA+B;CACzD,OAAO,MACJ,KAAK,SAAQ;EACZ,IAAI,KAAK,WAAW,IAAI,KAAK,KAAK,SAAS,IAAI,KAAK,KAAK,SAAS,GAAG;GACnE,OAAO,WAAW,KAAK,MAAM,GAAG,EAAE,EAAE,KAAI,GAAI,MAAM,IAAI;EACxD;EACA,IAAI,KAAK,WAAW,GAAG,KAAK,KAAK,SAAS,GAAG,KAAK,KAAK,SAAS,GAAG;GACjE,OAAO,WAAW,KAAK,MAAM,GAAG,EAAE,EAAE,KAAI,GAAI,OAAO,IAAI;EACzD;EACA,OAAO,WAAW,IAAI;CACxB,CAAC,EACA,KAAK,EAAE;AACZ;AAMM,IAAO,YAAP,MAAO,WAAS;CAJtB;EAKmB,iBAAY,oCAAO,mCAAY;;CAEhD,UAAU,OAAgC;EACxC,IAAI,CAAC,OAAO,OAAO;EACnB,OAAO,KAAK,UAAU,wBAAwB,iBAAiB,KAAK,CAAC;CACvE;;;oCANW,YAAS;EAAA;CAAA;;;;SAAT;GAAS;EAAA;CAAA;;;4FAAT,WAAS;QAJrB;SAAK;GACJ,MAAM;GACN,YAAY;GACb;;;;ADvCD,mCAAS,mBAAkB;CACzB,6BAAG,0DAAyD;EAC1D,8BAAQ,uBAAuB,EAAE,WAAW,CAAC,SAAS,EAAC,CAAE;EACzD,MAAM,OAAO,8BAAQ,OAAO,SAAS;EACrC,iCAAO,KAAK,UAAU,IAAI,CAAC,EAAE,KAAK,EAAE;EACpC,iCAAO,KAAK,UAAU,MAAS,CAAC,EAAE,KAAK,EAAE;CAC3C,CAAC;CAED,6BAAG,oEAAmE;EACpE,8BAAQ,uBAAuB,EAAE,WAAW,CAAC,SAAS,EAAC,CAAE;EACzD,MAAM,OAAO,8BAAQ,OAAO,SAAS;EACrC,MAAM,YAAY,8BAAQ,UAAOA,mCAAY;EAE7C,MAAM,WAAW,KAAK,UAAU,kCAAiC;EACjE,MAAM,OAAO,UAAU,SAAS,sCAAgB,MAAM,QAAQ,KAAK;EAEnE,iCAAO,IAAI,EAAE,IAAI,UAAU,UAAU;EACrC,iCAAO,IAAI,EAAE,UAAU,gBAAgB;EACvC,iCAAO,IAAI,EAAE,UAAU,OAAO;CAChC,CAAC;AACH,CAAC","names":["DomSanitizer"],"ignoreList":[],"sources":["katex.pipe.spec.ts","katex.pipe.ts"],"sourcesContent":["import { TestBed } from '@angular/core/testing';\nimport { SecurityContext } from '@angular/core';\nimport { DomSanitizer } from '@angular/platform-browser';\nimport { describe, expect, it } from 'vitest';\nimport { KatexPipe } from './katex.pipe';\n\ndescribe('KatexPipe', () => {\n  it('returns empty string for null or undefined input', () => {\n    TestBed.configureTestingModule({ providers: [KatexPipe] });\n    const pipe = TestBed.inject(KatexPipe);\n    expect(pipe.transform(null)).toBe('');\n    expect(pipe.transform(undefined)).toBe('');\n  });\n\n  it('escapes raw HTML in plain text while rendering inline math', () => {\n    TestBed.configureTestingModule({ providers: [KatexPipe] });\n    const pipe = TestBed.inject(KatexPipe);\n    const sanitizer = TestBed.inject(DomSanitizer);\n\n    const rendered = pipe.transform('<script>alert(1)</script> $x^2$');\n    const html = sanitizer.sanitize(SecurityContext.HTML, rendered) ?? '';\n\n    expect(html).not.toContain('<script>');\n    expect(html).toContain('&lt;script&gt;');\n    expect(html).toContain('katex');\n  });\n});\n","import { inject, Pipe, PipeTransform } from '@angular/core';\nimport { DomSanitizer, SafeHtml } from '@angular/platform-browser';\nimport katex from 'katex';\n\nfunction escapeHtml(text: string): string {\n  return text\n    .replaceAll('&', '&amp;')\n    .replaceAll('<', '&lt;')\n    .replaceAll('>', '&gt;')\n    .replaceAll('\"', '&quot;')\n    .replaceAll(\"'\", '&#39;');\n}\n\nfunction renderMath(expr: string, displayMode: boolean, fallback: string): string {\n  try {\n    return katex.renderToString(expr, {\n      displayMode,\n      throwOnError: false,\n      trust: false,\n    });\n  } catch {\n    return escapeHtml(fallback);\n  }\n}\n\nfunction renderInlineMath(input: string): string {\n  if (!input) return '';\n  // Match display math ($$...$$) before inline math ($...$)\n  const parts = input.split(/(\\$\\$[\\s\\S]+?\\$\\$|\\$[^$]+\\$)/g);\n  return parts\n    .map((part) => {\n      if (part.startsWith('$$') && part.endsWith('$$') && part.length > 4) {\n        return renderMath(part.slice(2, -2).trim(), true, part);\n      }\n      if (part.startsWith('$') && part.endsWith('$') && part.length > 2) {\n        return renderMath(part.slice(1, -1).trim(), false, part);\n      }\n      return escapeHtml(part);\n    })\n    .join('');\n}\n\n@Pipe({\n  name: 'katex',\n  standalone: true,\n})\nexport class KatexPipe implements PipeTransform {\n  private readonly sanitizer = inject(DomSanitizer);\n\n  transform(value: string | null | undefined): SafeHtml {\n    if (!value) return '';\n    return this.sanitizer.bypassSecurityTrustHtml(renderInlineMath(value));\n  }\n}\n"],"file":"/src/app/shared/pipes/katex.pipe.spec.ts"}

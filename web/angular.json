@@ -13,7 +13,7 @@
       "prefix": "app",
       "architect": {
         "build": {
-          "builder": "@angular-devkit/build-angular:application",
+          "builder": "@angular/build:application",
           "options": {
             "outputPath": "dist/curricle-web",
             "index": "src/index.html",
@@ -26,10 +26,7 @@
                 "input": "public"
               }
             ],
-            "styles": [
-              "node_modules/katex/dist/katex.min.css",
-              "src/styles.css"
-            ],
+            "styles": ["node_modules/katex/dist/katex.min.css", "src/styles.css"],
             "scripts": []
           },
           "configurations": {
@@ -57,7 +54,7 @@
           "defaultConfiguration": "production"
         },
         "serve": {
-          "builder": "@angular-devkit/build-angular:dev-server",
+          "builder": "@angular/build:dev-server",
           "configurations": {
             "production": {
               "buildTarget": "curricle-web:build:production"
@@ -67,6 +64,12 @@
             }
           },
           "defaultConfiguration": "development"
+        },
+        "test": {
+          "builder": "@angular/build:unit-test",
+          "options": {
+            "tsConfig": "tsconfig.spec.json"
+          }
         }
       }
     }

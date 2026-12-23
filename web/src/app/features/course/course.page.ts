@@ -1,6 +1,8 @@
-import { ChangeDetectionStrategy, Component, DestroyRef, effect, inject } from '@angular/core';
-import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { ChangeDetectionStrategy, Component, effect, inject, input } from '@angular/core';
 import { ActivatedRoute, RouterLink } from '@angular/router';
+import { NgIcon } from '@ng-icons/core';
+import { KatexPipe } from '../../shared/pipes/katex.pipe';
+import { AlertBannerComponent, LoadingStateComponent, UiLinkDirective } from '../../shared/ui';
 import { CheckpointDrawerComponent } from './components/checkpoint-drawer.component';
 import { CourseFrontMatterComponent } from './components/course-front-matter.component';
 import { WeekFolioComponent } from './components/week-folio.component';
@@ -10,23 +12,35 @@ import { CourseStore } from './course.store';
   selector: 'app-course-page',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink, CourseFrontMatterComponent, WeekFolioComponent, CheckpointDrawerComponent],
+  imports: [
+    RouterLink,
+    NgIcon,
+    KatexPipe,
+    AlertBannerComponent,
+    LoadingStateComponent,
+    UiLinkDirective,
+    CourseFrontMatterComponent,
+    WeekFolioComponent,
+    CheckpointDrawerComponent,
+  ],
   providers: [CourseStore],
   template: `
     @if (store.loading()) {
-      <p class="text-sm text-[var(--ink-muted)]">Loading syllabus...</p>
-    } @else if (store.error()) {
+      <app-loading-state label="Loading syllabus..." />
+    } @else if (store.error(); as err) {
       <div class="space-y-3">
-        <p class="rounded-md border border-red-300 bg-red-50 p-4 text-sm text-red-700">
-          {{ store.error() }}
-        </p>
-        <a routerLink="/" class="text-sm text-[var(--accent)] hover:underline">← Back to Dashboard</a>
+        <app-alert-banner kind="error">{{ err }}</app-alert-banner>
+        <a routerLink="/" uiLink [inlineIcon]="true" class="text-sm">
+          <ng-icon name="lucideArrowLeft" class="text-sm" aria-hidden="true" />
+          <span>Back to Dashboard</span>
+        </a>
       </div>
     } @else {
       @if (store.course(); as course) {
         <div class="mx-auto max-w-4xl space-y-8">
           <app-course-front-matter
             [course]="course"
+            [program]="store.program()"
             [resourcesById]="store.resourcesById()"
             [doneLessons]="store.doneLessons()"
             [totalLessons]="store.totalLessons()"
@@ -37,12 +51,15 @@ import { CourseStore } from './course.store';
             @for (week of course.weeks; track week.week) {
               <app-week-folio
                 [week]="week"
+                [program]="store.program()"
                 [resourcesById]="store.resourcesById()"
                 [progressMap]="store.progressMap()"
                 [minutesByLesson]="store.minutesByLesson()"
                 [activeTimerMap]="store.activeTimerMap()"
                 [checkpointsByLesson]="store.checkpointsByLesson()"
-                (progressChanged)="store.updateProgress($event.lessonId, $event.status, $event.confidence)"
+                (progressChanged)="
+                  store.updateProgress($event.lessonId, $event.status, $event.confidence)
+                "
                 (timerStarted)="store.startTimer($event)"
                 (timerStopped)="store.stopTimer($event)"
                 (checkpointOpened)="store.activeCheckpointLesson.set($event)"
@@ -50,12 +67,20 @@ import { CourseStore } from './course.store';
             }
           </section>
 
-          <section class="rounded-md border border-[var(--accent)] bg-[var(--accent-soft)] p-5">
-            <div class="small-caps font-mono text-xs font-semibold text-[var(--accent)]">Capstone</div>
-            <h2 class="mt-1 font-serif text-xl font-semibold text-[var(--ink)]">
-              {{ course.capstone.title }}
-            </h2>
-            <p class="mt-1.5 text-sm text-[var(--ink-muted)]">{{ course.capstone.deliverable }}</p>
+          <section
+            class="rounded-sm border-4 border-double border-[var(--rule-strong)] bg-[var(--surface)] p-6 text-center"
+          >
+            <p class="small-caps font-serif text-sm font-bold text-[var(--accent)]">
+              Course Capstone Deliverable
+            </p>
+            <h2
+              class="mt-1.5 font-serif text-xl font-bold tracking-tight text-[var(--ink)]"
+              [innerHTML]="course.capstone.title | katex"
+            ></h2>
+            <p
+              class="mx-auto mt-2 max-w-2xl font-serif text-sm leading-relaxed text-[var(--ink-muted)] italic"
+              [innerHTML]="course.capstone.deliverable | katex"
+            ></p>
           </section>
         </div>
 
@@ -73,26 +98,31 @@ import { CourseStore } from './course.store';
   `,
 })
 export class CoursePage {
+  readonly slug = input.required<string>();
   readonly store = inject(CourseStore);
   private readonly route = inject(ActivatedRoute);
-  private readonly destroyRef = inject(DestroyRef);
+
+  private lastScrolledCourseId: string | null = null;
 
   constructor() {
-    this.route.paramMap.pipe(takeUntilDestroyed(this.destroyRef)).subscribe((params) => {
-      const slug = params.get('slug');
-      if (slug) {
-        this.store.load(slug);
-      }
+    effect(() => {
+      const slug = this.slug();
+      this.lastScrolledCourseId = null;
+      this.store.load(slug);
     });
 
-    effect(() => {
-      if (!this.store.loading()) {
-        const frag = this.route.snapshot.fragment;
-        if (frag) {
-          queueMicrotask(() => {
-            document.getElementById(frag)?.scrollIntoView({ behavior: 'smooth', block: 'center' });
-          });
-        }
+    effect((onCleanup) => {
+      const course = this.store.course();
+      if (this.store.loading() || !course || this.lastScrolledCourseId === course.id) {
+        return;
+      }
+      this.lastScrolledCourseId = course.id;
+      const targetId = this.route.snapshot.fragment || this.store.focusLessonId();
+      if (targetId) {
+        const timer = setTimeout(() => {
+          document.getElementById(targetId)?.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }, 50);
+        onCleanup(() => clearTimeout(timer));
       }
     });
   }

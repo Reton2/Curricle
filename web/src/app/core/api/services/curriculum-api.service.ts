@@ -1,30 +1,28 @@
 import { inject, Injectable } from '@angular/core';
 import { HttpClient } from '@angular/common/http';
-import { map, Observable, shareReplay } from 'rxjs';
+import { catchError, map, Observable, shareReplay, throwError } from 'rxjs';
 import { Course, IndexedResource, Program } from '../models/curriculum.model';
 
 @Injectable({ providedIn: 'root' })
 export class CurriculumApiService {
   private readonly http = inject(HttpClient);
   private readonly base = '/api/v1';
-
-  private program$?: Observable<Program>;
-  private resources$?: Observable<IndexedResource[]>;
+  private readonly cache = new Map<string, Observable<unknown>>();
 
   getProgram(): Observable<Program> {
-    if (!this.program$) {
-      this.program$ = this.http
-        .get<{ program: Program }>(`${this.base}/program`)
-        .pipe(
-          map((r) => r.program),
-          shareReplay(1)
-        );
-    }
-    return this.program$;
+    return this.cachedGet(
+      'program',
+      `${this.base}/program`,
+      (r: { program: Program }) => r.program
+    );
   }
 
   listCourses(): Observable<Course[]> {
-    return this.http.get<{ courses: Course[] }>(`${this.base}/courses`).pipe(map((r) => r.courses));
+    return this.cachedGet(
+      'courses',
+      `${this.base}/courses`,
+      (r: { courses: Course[] }) => r.courses
+    );
   }
 
   getCourseBySlug(slug: string): Observable<Course> {
@@ -34,14 +32,33 @@ export class CurriculumApiService {
   }
 
   listResources(): Observable<IndexedResource[]> {
-    if (!this.resources$) {
-      this.resources$ = this.http
-        .get<{ resources: IndexedResource[] }>(`${this.base}/resources`)
-        .pipe(
-          map((r) => r.resources),
-          shareReplay(1)
-        );
+    return this.cachedGet(
+      'resources',
+      `${this.base}/resources`,
+      (r: { resources: IndexedResource[] }) => r.resources
+    );
+  }
+
+  private cachedGet<TRaw, TOut>(
+    key: string,
+    url: string,
+    select: (raw: TRaw) => TOut
+  ): Observable<TOut> {
+    const existing = this.cache.get(key) as Observable<TOut> | undefined;
+    if (existing) {
+      return existing;
     }
-    return this.resources$;
+
+    const request$ = this.http.get<TRaw>(url).pipe(
+      map(select),
+      catchError((err: unknown) => {
+        this.cache.delete(key);
+        return throwError(() => err);
+      }),
+      shareReplay({ bufferSize: 1, refCount: false })
+    );
+
+    this.cache.set(key, request$);
+    return request$;
   }
 }

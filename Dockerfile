@@ -1,5 +1,5 @@
 # Stage 1: Build Angular SPA
-FROM node:20-alpine AS web-builder
+FROM node:24-alpine AS web-builder
 WORKDIR /web
 ENV CI=true
 COPY web/package*.json ./

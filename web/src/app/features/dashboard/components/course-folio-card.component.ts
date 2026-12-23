@@ -2,6 +2,9 @@ import { ChangeDetectionStrategy, Component, computed, input } from '@angular/co
 import { RouterLink } from '@angular/router';
 import { Taxonomies } from '../../../core/api/models/curriculum.model';
 import { CourseStats } from '../../../core/api/models/stats.model';
+import { isCourseCompleted, isCourseOngoing } from '../../../core/utils/course-stats';
+import { taxonomyLabel } from '../../../core/utils/taxonomy';
+import { ProgressBarComponent, UiCardDirective } from '../../../shared/ui';
 
 const TAB_TOP_COLOR: Record<string, string> = {
   blue: 'border-t-sky-700 dark:border-t-sky-500',
@@ -20,7 +23,8 @@ const TAB_TOP_COLOR: Record<string, string> = {
   selector: 'app-course-folio-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, ProgressBarComponent, UiCardDirective],
+  host: { class: 'block' },
   template: `
     <a [routerLink]="['/courses', course().slug]" class="group block">
       <div class="flex items-end justify-between pl-2">
@@ -32,13 +36,17 @@ const TAB_TOP_COLOR: Record<string, string> = {
           <span class="text-[var(--rule-strong)]">·</span>
           <span class="text-[var(--ink-muted)]">{{ trackLabel() }}</span>
         </div>
-        <span class="pr-2 pb-1 font-mono text-[10px] tracking-wider text-[var(--ink-subtle)] uppercase">
+        <span
+          class="pr-2 pb-1 font-mono text-[10px] tracking-wider text-[var(--ink-subtle)] uppercase"
+        >
           {{ planLabel() }}
         </span>
       </div>
 
       <div
-        class="relative flex min-h-[156px] flex-col justify-between overflow-hidden rounded-md rounded-tl-none border border-[var(--rule)] bg-[var(--surface)] p-5 transition group-hover:border-[var(--rule-strong)]"
+        uiCard
+        [interactive]="true"
+        class="relative flex min-h-[156px] flex-col justify-between overflow-hidden rounded-tl-none p-5 group-hover:border-[var(--rule-strong)]"
       >
         @if (isOngoing()) {
           <span
@@ -58,12 +66,13 @@ const TAB_TOP_COLOR: Record<string, string> = {
         <div class="flex items-start justify-between gap-4">
           <div class="min-w-0">
             <h3
-              class="font-serif text-lg font-semibold tracking-tight text-[var(--ink)] underline decoration-transparent decoration-1 underline-offset-4 transition group-hover:text-[var(--accent)]"
+              class="font-serif text-lg font-semibold tracking-tight text-[var(--ink)] underline decoration-transparent decoration-1 underline-offset-4 transition group-hover:text-[var(--accent)] group-hover:decoration-[var(--accent)]"
             >
               {{ course().title }}
             </h3>
             <p class="mt-1.5 text-xs text-[var(--ink-muted)]">
-              {{ levelLabel() }} · {{ course().durationWeeks }} weeks · {{ course().estimatedHours }}h
+              {{ levelLabel() }} · {{ course().durationWeeks }} weeks ·
+              {{ course().estimatedHours }}h
               @if (course().prerequisites.length > 0) {
                 <span class="text-[var(--ink-subtle)]">
                   · Prereqs: {{ course().prerequisites.join(', ') }}
@@ -84,11 +93,17 @@ const TAB_TOP_COLOR: Record<string, string> = {
             } @else if (isOngoing()) {
               <span class="pencil-mark text-xs text-[var(--ink-muted)]">In Progress</span>
             } @else if (course().prereqState !== 'none') {
-              <span class="text-[10px] font-medium" [class]="prereqClass()">
+              <span
+                class="text-[10px] font-medium"
+                [class]="prereqClass()"
+                [title]="'Prerequisites: ' + course().prerequisites.join(', ')"
+              >
                 {{ prereqLabel() }}
               </span>
             } @else {
-              <span class="font-mono text-[10px] tracking-widest text-[var(--ink-subtle)] uppercase">
+              <span
+                class="font-mono text-[10px] tracking-widest text-[var(--ink-subtle)] uppercase"
+              >
                 Ready
               </span>
             }
@@ -105,47 +120,37 @@ const TAB_TOP_COLOR: Record<string, string> = {
             class="font-semibold"
             [class]="isCompleted() ? 'text-[var(--stamp-blue)]' : 'text-[var(--ink-muted)]'"
           >
-            {{ Math.round(course().completionPct) }}%
+            {{ completionPctRounded() }}%
           </span>
         </div>
 
-        <div class="absolute right-0 bottom-0 left-0 h-[2px] bg-[var(--rule)]">
-          <div
-            class="h-full transition-all duration-300"
-            [class]="isCompleted() ? 'bg-[var(--stamp-blue)]' : 'bg-[var(--accent)]'"
-            [style.width.%]="course().completionPct"
-          ></div>
-        </div>
+        <app-progress-bar
+          class="absolute right-0 bottom-0 left-0"
+          size="xs"
+          [tone]="isCompleted() ? 'stamp' : 'accent'"
+          [value]="course().completionPct"
+          [ariaLabel]="course().title + ' completion'"
+        />
       </div>
     </a>
   `,
 })
 export class CourseFolioCardComponent {
-  readonly Math = Math;
   readonly course = input.required<CourseStats>();
   readonly orderNumber = input.required<number>();
   readonly taxonomies = input.required<Taxonomies>();
 
   readonly folioNumber = computed(() => String(this.orderNumber()).padStart(2, '0'));
+  readonly completionPctRounded = computed(() => Math.round(this.course().completionPct));
+  readonly isCompleted = computed(() => isCourseCompleted(this.course()));
+  readonly isOngoing = computed(() => isCourseOngoing(this.course()));
 
-  readonly isCompleted = computed(
-    () => this.course().totalLessons > 0 && this.course().doneLessons === this.course().totalLessons
+  readonly trackLabel = computed(() =>
+    taxonomyLabel(this.taxonomies().tracks, this.course().track)
   );
-
-  readonly isOngoing = computed(
-    () =>
-      !this.isCompleted() &&
-      (this.course().inProgress > 0 || this.course().doneLessons > 0 || this.course().needsReview > 0)
-  );
-
-  readonly trackLabel = computed(
-    () => this.taxonomies().tracks[this.course().track]?.label ?? this.course().track
-  );
-  readonly planLabel = computed(
-    () => this.taxonomies().plans[this.course().plan]?.label ?? this.course().plan
-  );
-  readonly levelLabel = computed(
-    () => this.taxonomies().levels[this.course().level]?.label ?? this.course().level
+  readonly planLabel = computed(() => taxonomyLabel(this.taxonomies().plans, this.course().plan));
+  readonly levelLabel = computed(() =>
+    taxonomyLabel(this.taxonomies().levels, this.course().level)
   );
 
   readonly tabTopClass = computed(() => {

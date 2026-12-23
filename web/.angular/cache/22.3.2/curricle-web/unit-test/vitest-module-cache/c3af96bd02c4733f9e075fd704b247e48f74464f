@@ -1,0 +1,27 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-SHTMZ5XJ.js");
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/vitest/dist/index.js", {"importedNames":["describe","expect","it"]});
+
+// src/app/core/utils/number.spec.ts
+
+// src/app/core/utils/number.ts
+function clampInt(value, min, max, fallback) {
+	if (!Number.isFinite(value)) return fallback;
+	return Math.min(max, Math.max(min, Math.round(value)));
+}
+// src/app/core/utils/number.spec.ts
+(0,__vite_ssr_import_1__.describe)("clampInt", () => {
+	(0,__vite_ssr_import_1__.it)("rounds and clamps values into the inclusive range", () => {
+		(0,__vite_ssr_import_1__.expect)(clampInt(42.6, 1, 720, 1)).toBe(43);
+		(0,__vite_ssr_import_1__.expect)(clampInt(-10, 1, 720, 1)).toBe(1);
+		(0,__vite_ssr_import_1__.expect)(clampInt(999, 1, 720, 1)).toBe(720);
+	});
+	(0,__vite_ssr_import_1__.it)("returns the fallback for non-finite inputs", () => {
+		(0,__vite_ssr_import_1__.expect)(clampInt(Number.NaN, 1, 720, 15)).toBe(15);
+		(0,__vite_ssr_import_1__.expect)(clampInt(Number.POSITIVE_INFINITY, 1, 720, 15)).toBe(15);
+	});
+});
+//# debugId=2af09a06-9813-544b-a473-a64208b554b6
+//# sourceMappingURL=spec-app-core-utils-number.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9Vc2Vycy9yZXRvbjIvQ29kZS9MZWFybmluZy9DdXJyaWNsZS93ZWIvc3JjL2FwcC9jb3JlL3V0aWxzL251bWJlci5zcGVjLnRzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiXSxbXSxbIjciLCI4Il0se30sIi9jaHVuay1TSFRNWjVYSi5qcyIsIi9ub2RlX21vZHVsZXMvdml0ZXN0L2Rpc3QvaW5kZXguanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;AAAA;;;;;ACGM,SAAU,SAAS,OAAe,KAAa,KAAa,UAAgB;CAChF,IAAI,CAAC,OAAO,SAAS,KAAK,GAAG,OAAO;CACpC,OAAO,KAAK,IAAI,KAAK,KAAK,IAAI,KAAK,KAAK,MAAM,KAAK,CAAC,CAAC;AACvD;;ADHA,mCAAS,kBAAiB;CACxB,6BAAG,2DAA0D;EAC3D,iCAAO,SAAS,MAAM,GAAG,KAAK,CAAC,CAAC,EAAE,KAAK,EAAE;EACzC,iCAAO,SAAS,KAAK,GAAG,KAAK,CAAC,CAAC,EAAE,KAAK,CAAC;EACvC,iCAAO,SAAS,KAAK,GAAG,KAAK,CAAC,CAAC,EAAE,KAAK,GAAG;CAC3C,CAAC;CAED,6BAAG,oDAAmD;EACpD,iCAAO,SAAS,OAAO,KAAK,GAAG,KAAK,EAAE,CAAC,EAAE,KAAK,EAAE;EAChD,iCAAO,SAAS,OAAO,mBAAmB,GAAG,KAAK,EAAE,CAAC,EAAE,KAAK,EAAE;CAChE,CAAC;AACH,CAAC","names":[],"ignoreList":[],"sources":["number.spec.ts","number.ts"],"sourcesContent":["import { describe, expect, it } from 'vitest';\nimport { clampInt } from './number';\n\ndescribe('clampInt', () => {\n  it('rounds and clamps values into the inclusive range', () => {\n    expect(clampInt(42.6, 1, 720, 1)).toBe(43);\n    expect(clampInt(-10, 1, 720, 1)).toBe(1);\n    expect(clampInt(999, 1, 720, 1)).toBe(720);\n  });\n\n  it('returns the fallback for non-finite inputs', () => {\n    expect(clampInt(Number.NaN, 1, 720, 15)).toBe(15);\n    expect(clampInt(Number.POSITIVE_INFINITY, 1, 720, 15)).toBe(15);\n  });\n});\n","export const SESSION_MINUTES_MIN = 1;\nexport const SESSION_MINUTES_MAX = 720;\n\nexport function clampInt(value: number, min: number, max: number, fallback: number): number {\n  if (!Number.isFinite(value)) return fallback;\n  return Math.min(max, Math.max(min, Math.round(value)));\n}\n"],"file":"/src/app/core/utils/number.spec.ts"}

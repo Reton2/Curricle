@@ -1,0 +1,67 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-SHTMZ5XJ.js", {"importedNames":["__spreadValues"]});
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/vitest/dist/index.js", {"importedNames":["describe","expect","it"]});
+
+// src/app/core/utils/course-stats.spec.ts
+
+// src/app/core/utils/course-stats.ts
+function isCourseCompleted(course) {
+	return course.totalLessons > 0 && course.doneLessons === course.totalLessons;
+}
+function isCourseOngoing(course) {
+	return !isCourseCompleted(course) && (course.inProgress > 0 || course.doneLessons > 0 || course.needsReview > 0);
+}
+// src/app/core/utils/course-stats.spec.ts
+function makeCourse(overrides = {}) {
+	return (0,__vite_ssr_import_0__.__spreadValues)({
+		courseId: "MATH101",
+		slug: "math-101",
+		title: "Calculus I",
+		track: "math",
+		plan: "core",
+		level: "intro",
+		tier: 1,
+		durationWeeks: 8,
+		prerequisites: [],
+		totalLessons: 10,
+		doneLessons: 0,
+		inProgress: 0,
+		needsReview: 0,
+		completionPct: 0,
+		loggedMinutes: 0,
+		estimatedHours: 40,
+		prereqsMet: true,
+		prereqState: "none",
+		missingPrereqs: []
+	}, overrides);
+}
+(0,__vite_ssr_import_1__.describe)("course-stats utils", () => {
+	(0,__vite_ssr_import_1__.it)("marks a course completed only when it has lessons and all are done", () => {
+		(0,__vite_ssr_import_1__.expect)(isCourseCompleted(makeCourse({
+			totalLessons: 0,
+			doneLessons: 0
+		}))).toBe(false);
+		(0,__vite_ssr_import_1__.expect)(isCourseCompleted(makeCourse({
+			totalLessons: 10,
+			doneLessons: 9
+		}))).toBe(false);
+		(0,__vite_ssr_import_1__.expect)(isCourseCompleted(makeCourse({
+			totalLessons: 10,
+			doneLessons: 10
+		}))).toBe(true);
+	});
+	(0,__vite_ssr_import_1__.it)("marks an incomplete course ongoing if any lesson is started, done, or needs review", () => {
+		(0,__vite_ssr_import_1__.expect)(isCourseOngoing(makeCourse())).toBe(false);
+		(0,__vite_ssr_import_1__.expect)(isCourseOngoing(makeCourse({ inProgress: 1 }))).toBe(true);
+		(0,__vite_ssr_import_1__.expect)(isCourseOngoing(makeCourse({ doneLessons: 2 }))).toBe(true);
+		(0,__vite_ssr_import_1__.expect)(isCourseOngoing(makeCourse({ needsReview: 1 }))).toBe(true);
+		(0,__vite_ssr_import_1__.expect)(isCourseOngoing(makeCourse({
+			totalLessons: 10,
+			doneLessons: 10
+		}))).toBe(false);
+	});
+});
+//# debugId=47bd92cd-29f5-5150-b07c-9ccad8536023
+//# sourceMappingURL=spec-app-core-utils-course-stats.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9Vc2Vycy9yZXRvbjIvQ29kZS9MZWFybmluZy9DdXJyaWNsZS93ZWIvc3JjL2FwcC9jb3JlL3V0aWxzL2NvdXJzZS1zdGF0cy5zcGVjLnRzIix7InVybHMiOiI1IiwiaWRzIjoiNiJ9LFsiNyIsIjgiXSxbXSxbIjciLCI4Il0se30sIi9jaHVuay1TSFRNWjVYSi5qcyIsIi9ub2RlX21vZHVsZXMvdml0ZXN0L2Rpc3QvaW5kZXguanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;AAAA;;;;;ACEM,SAAU,kBAAkB,QAAmB;CACnD,OAAO,OAAO,eAAe,KAAK,OAAO,gBAAgB,OAAO;AAClE;AAEM,SAAU,gBAAgB,QAAmB;CACjD,OACE,CAAC,kBAAkB,MAAM,MACxB,OAAO,aAAa,KAAK,OAAO,cAAc,KAAK,OAAO,cAAc;AAE7E;;ADPA,SAAS,WAAW,YAAkC,IAAE;CACtD,OAAO;EACL,UAAU;EACV,MAAM;EACN,OAAO;EACP,OAAO;EACP,MAAM;EACN,OAAO;EACP,MAAM;EACN,eAAe;EACf,eAAe;EACf,cAAc;EACd,aAAa;EACb,YAAY;EACZ,aAAa;EACb,eAAe;EACf,eAAe;EACf,gBAAgB;EAChB,YAAY;EACZ,aAAa;EACb,gBAAgB;IACb;AAEP;AAEA,mCAAS,4BAA2B;CAClC,6BAAG,4EAA2E;EAC5E,iCAAO,kBAAkB,WAAW;GAAE,cAAc;GAAG,aAAa;EAAC,CAAE,CAAC,CAAC,EAAE,KAAK,KAAK;EACrF,iCAAO,kBAAkB,WAAW;GAAE,cAAc;GAAI,aAAa;EAAC,CAAE,CAAC,CAAC,EAAE,KAAK,KAAK;EACtF,iCAAO,kBAAkB,WAAW;GAAE,cAAc;GAAI,aAAa;EAAE,CAAE,CAAC,CAAC,EAAE,KAAK,IAAI;CACxF,CAAC;CAED,6BAAG,4FAA2F;EAC5F,iCAAO,gBAAgB,WAAU,CAAE,CAAC,EAAE,KAAK,KAAK;EAChD,iCAAO,gBAAgB,WAAW,EAAE,YAAY,EAAC,CAAE,CAAC,CAAC,EAAE,KAAK,IAAI;EAChE,iCAAO,gBAAgB,WAAW,EAAE,aAAa,EAAC,CAAE,CAAC,CAAC,EAAE,KAAK,IAAI;EACjE,iCAAO,gBAAgB,WAAW,EAAE,aAAa,EAAC,CAAE,CAAC,CAAC,EAAE,KAAK,IAAI;EACjE,iCAAO,gBAAgB,WAAW;GAAE,cAAc;GAAI,aAAa;EAAE,CAAE,CAAC,CAAC,EAAE,KAAK,KAAK;CACvF,CAAC;AACH,CAAC","names":[],"ignoreList":[],"sources":["course-stats.spec.ts","course-stats.ts"],"sourcesContent":["import { describe, expect, it } from 'vitest';\nimport { CourseStats } from '../api/models/stats.model';\nimport { isCourseCompleted, isCourseOngoing } from './course-stats';\n\nfunction makeCourse(overrides: Partial<CourseStats> = {}): CourseStats {\n  return {\n    courseId: 'MATH101',\n    slug: 'math-101',\n    title: 'Calculus I',\n    track: 'math',\n    plan: 'core',\n    level: 'intro',\n    tier: 1,\n    durationWeeks: 8,\n    prerequisites: [],\n    totalLessons: 10,\n    doneLessons: 0,\n    inProgress: 0,\n    needsReview: 0,\n    completionPct: 0,\n    loggedMinutes: 0,\n    estimatedHours: 40,\n    prereqsMet: true,\n    prereqState: 'none',\n    missingPrereqs: [],\n    ...overrides,\n  };\n}\n\ndescribe('course-stats utils', () => {\n  it('marks a course completed only when it has lessons and all are done', () => {\n    expect(isCourseCompleted(makeCourse({ totalLessons: 0, doneLessons: 0 }))).toBe(false);\n    expect(isCourseCompleted(makeCourse({ totalLessons: 10, doneLessons: 9 }))).toBe(false);\n    expect(isCourseCompleted(makeCourse({ totalLessons: 10, doneLessons: 10 }))).toBe(true);\n  });\n\n  it('marks an incomplete course ongoing if any lesson is started, done, or needs review', () => {\n    expect(isCourseOngoing(makeCourse())).toBe(false);\n    expect(isCourseOngoing(makeCourse({ inProgress: 1 }))).toBe(true);\n    expect(isCourseOngoing(makeCourse({ doneLessons: 2 }))).toBe(true);\n    expect(isCourseOngoing(makeCourse({ needsReview: 1 }))).toBe(true);\n    expect(isCourseOngoing(makeCourse({ totalLessons: 10, doneLessons: 10 }))).toBe(false);\n  });\n});\n","import { CourseStats } from '../api/models/stats.model';\n\nexport function isCourseCompleted(course: CourseStats): boolean {\n  return course.totalLessons > 0 && course.doneLessons === course.totalLessons;\n}\n\nexport function isCourseOngoing(course: CourseStats): boolean {\n  return (\n    !isCourseCompleted(course) &&\n    (course.inProgress > 0 || course.doneLessons > 0 || course.needsReview > 0)\n  );\n}\n"],"file":"/src/app/core/utils/course-stats.spec.ts"}

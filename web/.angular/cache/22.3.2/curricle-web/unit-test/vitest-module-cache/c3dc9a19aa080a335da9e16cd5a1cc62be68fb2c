@@ -1,0 +1,73 @@
+const __vite_ssr_import_0__ = await __vite_ssr_import__("/chunk-SHTMZ5XJ.js");
+const __vite_ssr_import_1__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["signal"]});
+const __vite_ssr_import_2__ = await __vite_ssr_import__("/node_modules/vitest/dist/index.js", {"importedNames":["describe","expect","it"]});
+const __vite_ssr_import_3__ = await __vite_ssr_import__("/node_modules/@angular/core/fesm2022/core.mjs", {"importedNames":["computed","signal"]});
+
+// src/app/core/utils/pagination.spec.ts
+
+
+// src/app/core/utils/pagination.ts
+
+function createPagination(items, pageSize) {
+	const page = (0,__vite_ssr_import_3__.signal)(1, ...ngDevMode ? [{ debugName: "page" }] : 
+	/* istanbul ignore next */
+	[]);
+	const totalPages = (0,__vite_ssr_import_3__.computed)(() => Math.max(1, Math.ceil(items().length / pageSize)), ...ngDevMode ? [{ debugName: "totalPages" }] : 
+	/* istanbul ignore next */
+	[]);
+	const currentPage = (0,__vite_ssr_import_3__.computed)(() => Math.min(Math.max(1, page()), totalPages()), ...ngDevMode ? [{ debugName: "currentPage" }] : 
+	/* istanbul ignore next */
+	[]);
+	const pagedItems = (0,__vite_ssr_import_3__.computed)(() => {
+		const start = (currentPage() - 1) * pageSize;
+		return items().slice(start, start + pageSize);
+	}, ...ngDevMode ? [{ debugName: "pagedItems" }] : 
+	/* istanbul ignore next */
+	[]);
+	return {
+		page,
+		totalPages,
+		currentPage,
+		pagedItems,
+		pageSize,
+		setPage(next) {
+			page.set(Math.min(Math.max(1, next), totalPages()));
+		},
+		reset() {
+			page.set(1);
+		}
+	};
+}
+// src/app/core/utils/pagination.spec.ts
+(0,__vite_ssr_import_2__.describe)("createPagination", () => {
+	(0,__vite_ssr_import_2__.it)("slices items by page size and clamps page bounds", () => {
+		const items = (0,__vite_ssr_import_1__.signal)([
+			1,
+			2,
+			3,
+			4,
+			5
+		], ...ngDevMode ? [{ debugName: "items" }] : 
+		/* istanbul ignore next */
+		[]);
+		const pager = createPagination(items, 2);
+		(0,__vite_ssr_import_2__.expect)(pager.totalPages()).toBe(3);
+		(0,__vite_ssr_import_2__.expect)(pager.pagedItems()).toEqual([1, 2]);
+		pager.setPage(2);
+		(0,__vite_ssr_import_2__.expect)(pager.pagedItems()).toEqual([3, 4]);
+		pager.setPage(99);
+		(0,__vite_ssr_import_2__.expect)(pager.currentPage()).toBe(3);
+		(0,__vite_ssr_import_2__.expect)(pager.pagedItems()).toEqual([5]);
+		items.set([1]);
+		(0,__vite_ssr_import_2__.expect)(pager.totalPages()).toBe(1);
+		(0,__vite_ssr_import_2__.expect)(pager.currentPage()).toBe(1);
+		(0,__vite_ssr_import_2__.expect)(pager.pagedItems()).toEqual([1]);
+		pager.reset();
+		(0,__vite_ssr_import_2__.expect)(pager.currentPage()).toBe(1);
+	});
+});
+//# debugId=66934bd3-7bb6-59d9-9baf-c58cb2df3f35
+//# sourceMappingURL=spec-app-core-utils-pagination.js.map
+
+//# vitestCache=W3siZmlsZSI6IjEiLCJpZCI6IjEiLCJpbXBvcnRzIjoiMiIsIm1hcHBpbmdzIjpmYWxzZSwiZGVwcyI6IjMiLCJkeW5hbWljRGVwcyI6IjQiLCJzdGF0aWNNb2NrcyI6bnVsbCwiaGFzQ292ZXJhZ2VEYXRhIjpmYWxzZX0sIi9Vc2Vycy9yZXRvbjIvQ29kZS9MZWFybmluZy9DdXJyaWNsZS93ZWIvc3JjL2FwcC9jb3JlL3V0aWxzL3BhZ2luYXRpb24uc3BlYy50cyIseyJ1cmxzIjoiNSIsImlkcyI6IjYifSxbIjciLCI4IiwiOSJdLFtdLFsiNyIsIjgiLCI5Il0se30sIi9jaHVuay1TSFRNWjVYSi5qcyIsIi9ub2RlX21vZHVsZXMvQGFuZ3VsYXIvY29yZS9mZXNtMjAyMi9jb3JlLm1qcyIsIi9ub2RlX21vZHVsZXMvdml0ZXN0L2Rpc3QvaW5kZXguanMiXQ==
+//# vitestSourceMap={"version":3,"mappings":"AAAA,CAAA;AAAA;AACA;ACDA;;;;;;;AAYM,SAAU,iBAAoB,OAAoB,UAAgB;CACtE,MAAM,OAAO,iCAAO;;;CAEpB,MAAM,aAAa,yCAAe,KAAK,IAAI,GAAG,KAAK,KAAK,MAAK,EAAG,SAAS,QAAQ,CAAC;;;CAElF,MAAM,cAAc,yCAAe,KAAK,IAAI,KAAK,IAAI,GAAG,KAAI,CAAE,GAAG,WAAU,CAAE;;;CAE7E,MAAM,aAAa,yCAAc;EAC/B,MAAM,SAAS,YAAW,IAAK,KAAK;EACpC,OAAO,MAAK,EAAG,MAAM,OAAO,QAAQ,QAAQ;CAC9C;;;CAEA,OAAO;EACL;EACA;EACA;EACA;EACA;EACA,QAAQ,MAAY;GAClB,KAAK,IAAI,KAAK,IAAI,KAAK,IAAI,GAAG,IAAI,GAAG,WAAU,CAAE,CAAC;EACpD;EACA,QAAK;GACH,KAAK,IAAI,CAAC;EACZ;;AAEJ;;ADjCA,mCAAS,0BAAyB;CAChC,6BAAG,0DAAyD;EAC1D,MAAM,QAAQA,iCAAO;GAAC;GAAG;GAAG;GAAG;GAAG;EAAC;;;EACnC,MAAM,QAAQ,iBAAiB,OAAO,CAAC;EAEvC,iCAAO,MAAM,WAAU,CAAE,EAAE,KAAK,CAAC;EACjC,iCAAO,MAAM,WAAU,CAAE,EAAE,QAAQ,CAAC,GAAG,CAAC,CAAC;EAEzC,MAAM,QAAQ,CAAC;EACf,iCAAO,MAAM,WAAU,CAAE,EAAE,QAAQ,CAAC,GAAG,CAAC,CAAC;EAEzC,MAAM,QAAQ,EAAE;EAChB,iCAAO,MAAM,YAAW,CAAE,EAAE,KAAK,CAAC;EAClC,iCAAO,MAAM,WAAU,CAAE,EAAE,QAAQ,CAAC,CAAC,CAAC;EAEtC,MAAM,IAAI,CAAC,CAAC,CAAC;EACb,iCAAO,MAAM,WAAU,CAAE,EAAE,KAAK,CAAC;EACjC,iCAAO,MAAM,YAAW,CAAE,EAAE,KAAK,CAAC;EAClC,iCAAO,MAAM,WAAU,CAAE,EAAE,QAAQ,CAAC,CAAC,CAAC;EAEtC,MAAM,MAAK;EACX,iCAAO,MAAM,YAAW,CAAE,EAAE,KAAK,CAAC;CACpC,CAAC;AACH,CAAC","names":["signal"],"ignoreList":[],"sources":["pagination.spec.ts","pagination.ts"],"sourcesContent":["import { signal } from '@angular/core';\nimport { describe, expect, it } from 'vitest';\nimport { createPagination } from './pagination';\n\ndescribe('createPagination', () => {\n  it('slices items by page size and clamps page bounds', () => {\n    const items = signal([1, 2, 3, 4, 5]);\n    const pager = createPagination(items, 2);\n\n    expect(pager.totalPages()).toBe(3);\n    expect(pager.pagedItems()).toEqual([1, 2]);\n\n    pager.setPage(2);\n    expect(pager.pagedItems()).toEqual([3, 4]);\n\n    pager.setPage(99);\n    expect(pager.currentPage()).toBe(3);\n    expect(pager.pagedItems()).toEqual([5]);\n\n    items.set([1]);\n    expect(pager.totalPages()).toBe(1);\n    expect(pager.currentPage()).toBe(1);\n    expect(pager.pagedItems()).toEqual([1]);\n\n    pager.reset();\n    expect(pager.currentPage()).toBe(1);\n  });\n});\n","import { computed, Signal, signal } from '@angular/core';\n\nexport interface PaginationState<T> {\n  readonly page: ReturnType<typeof signal<number>>;\n  readonly totalPages: Signal<number>;\n  readonly currentPage: Signal<number>;\n  readonly pagedItems: Signal<T[]>;\n  readonly pageSize: number;\n  setPage(next: number): void;\n  reset(): void;\n}\n\nexport function createPagination<T>(items: Signal<T[]>, pageSize: number): PaginationState<T> {\n  const page = signal(1);\n\n  const totalPages = computed(() => Math.max(1, Math.ceil(items().length / pageSize)));\n\n  const currentPage = computed(() => Math.min(Math.max(1, page()), totalPages()));\n\n  const pagedItems = computed(() => {\n    const start = (currentPage() - 1) * pageSize;\n    return items().slice(start, start + pageSize);\n  });\n\n  return {\n    page,\n    totalPages,\n    currentPage,\n    pagedItems,\n    pageSize,\n    setPage(next: number): void {\n      page.set(Math.min(Math.max(1, next), totalPages()));\n    },\n    reset(): void {\n      page.set(1);\n    },\n  };\n}\n"],"file":"/src/app/core/utils/pagination.spec.ts"}

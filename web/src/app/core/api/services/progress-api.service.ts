@@ -17,8 +17,6 @@ export class ProgressApiService {
   }
 
   upsert(req: UpsertProgressRequest): Observable<ObjectiveProgress> {
-    return this.http
-      .put<{ saved: ObjectiveProgress }>(this.base, req)
-      .pipe(map((r) => r.saved));
+    return this.http.put<{ saved: ObjectiveProgress }>(this.base, req).pipe(map((r) => r.saved));
   }
 }

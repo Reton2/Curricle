@@ -1,120 +1,134 @@
-import { computed, inject, Injectable, signal } from '@angular/core';
-import { forkJoin } from 'rxjs';
+import { computed, DestroyRef, inject, Injectable, signal } from '@angular/core';
+import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
+import { catchError, EMPTY, forkJoin, Subject, switchMap } from 'rxjs';
 import { Course, Program } from '../../core/api/models/curriculum.model';
 import { SessionRequest, StudySession } from '../../core/api/models/tracking.model';
 import { CurriculumApiService } from '../../core/api/services/curriculum-api.service';
 import { SessionApiService } from '../../core/api/services/session-api.service';
+import { SessionEventsService } from '../../core/services/session-events.service';
 import { ToastService } from '../../core/services/toast.service';
 
-export interface WeeklyHabitBucket {
-  label: string;
-  startDate: string;
-  minutes: number;
-  hours: number;
-  pctOfTarget: number;
-}
-
-function getMondayISO(d: Date): string {
-  const copy = new Date(Date.UTC(d.getUTCFullYear(), d.getUTCMonth(), d.getUTCDate()));
-  const day = copy.getUTCDay();
-  const diff = day === 0 ? -6 : 1 - day;
-  copy.setUTCDate(copy.getUTCDate() + diff);
-  return copy.toISOString().slice(0, 10);
+function sortSessionsDesc(list: StudySession[]): StudySession[] {
+  return [...list].sort((a, b) => b.sessionDate.localeCompare(a.sessionDate) || b.id - a.id);
 }
 
 @Injectable()
 export class SessionsStore {
   private readonly sessionApi = inject(SessionApiService);
   private readonly curriculumApi = inject(CurriculumApiService);
+  private readonly sessionEvents = inject(SessionEventsService);
   private readonly toast = inject(ToastService);
+  private readonly destroyRef = inject(DestroyRef);
+
+  private readonly refresh$ = new Subject<void>();
 
   readonly loading = signal(true);
+  readonly error = signal<string | null>(null);
+  readonly busyId = signal<number | null>(null);
   readonly program = signal<Program | null>(null);
   readonly courses = signal<Course[]>([]);
   readonly sessions = signal<StudySession[]>([]);
-  readonly courseFilter = signal('');
+  readonly dateFrom = signal('');
+  readonly dateTo = signal('');
+
+  readonly hasDateFilter = computed(() => Boolean(this.dateFrom() || this.dateTo()));
 
   readonly filteredSessions = computed(() => {
-    const cid = this.courseFilter();
-    const list = this.sessions();
-    return cid ? list.filter((s) => s.courseId === cid) : list;
+    const from = this.dateFrom();
+    const to = this.dateTo();
+    return this.sessions().filter((s) => {
+      if (from && s.sessionDate < from) return false;
+      if (to && s.sessionDate > to) return false;
+      return true;
+    });
   });
-
-  readonly totalMinutes = computed(() =>
-    this.filteredSessions().reduce((sum, s) => sum + s.minutes, 0)
-  );
 
   readonly weeklyTargetHours = computed(() => this.program()?.weekly_hour_target ?? 10);
 
-  readonly fourWeekHabit = computed<WeeklyHabitBucket[]>(() => {
-    const targetMin = this.weeklyTargetHours() * 60;
-    const now = new Date();
-    const buckets: WeeklyHabitBucket[] = [];
-
-    for (let i = 3; i >= 0; i--) {
-      const ref = new Date(Date.UTC(now.getUTCFullYear(), now.getUTCMonth(), now.getUTCDate() - i * 7));
-      const monday = getMondayISO(ref);
-      const end = new Date(Date.parse(monday) + 6 * 86_400_000).toISOString().slice(0, 10);
-      const mins = this.sessions()
-        .filter((s) => s.sessionDate >= monday && s.sessionDate <= end)
-        .reduce((sum, s) => sum + s.minutes, 0);
-      buckets.push({
-        label: i === 0 ? 'This week' : monday.slice(5),
-        startDate: monday,
-        minutes: mins,
-        hours: Math.round((mins / 60) * 10) / 10,
-        pctOfTarget: Math.min(100, Math.round((mins / Math.max(1, targetMin)) * 100)),
-      });
-    }
-    return buckets;
+  readonly courseMap = computed(() => {
+    const map = new Map<string, Course>();
+    for (const c of this.courses()) map.set(c.id, c);
+    return map;
   });
 
-  load(): void {
-    this.loading.set(true);
-    forkJoin({
-      program: this.curriculumApi.getProgram(),
-      courses: this.curriculumApi.listCourses(),
-      sessions: this.sessionApi.list(),
-    }).subscribe({
-      next: ({ program, courses, sessions }) => {
+  constructor() {
+    this.refresh$
+      .pipe(
+        switchMap(() => {
+          this.loading.set(true);
+          this.error.set(null);
+          return forkJoin({
+            program: this.curriculumApi.getProgram(),
+            courses: this.curriculumApi.listCourses(),
+            sessions: this.sessionApi.list(),
+          }).pipe(
+            catchError(() => {
+              this.error.set('Failed to load study sessions.');
+              this.loading.set(false);
+              return EMPTY;
+            })
+          );
+        }),
+        takeUntilDestroyed(this.destroyRef)
+      )
+      .subscribe(({ program, courses, sessions }) => {
         this.program.set(program);
         this.courses.set(courses);
-        this.sessions.set(sessions);
+        this.sessions.set(sortSessionsDesc(sessions));
         this.loading.set(false);
-      },
-      error: () => {
-        this.toast.error('Failed to load study sessions.');
-        this.loading.set(false);
-      },
-    });
+      });
+
+    this.sessionEvents.sessionCreated$
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe((saved) => this.prependSession(saved));
   }
 
-  logSession(req: SessionRequest): void {
-    this.sessionApi.create(req).subscribe({
-      next: (saved) => {
-        this.sessions.update((list) => [saved, ...list]);
-        this.toast.info(`Logged ${saved.minutes}m session.`);
-      },
-      error: () => this.toast.error('Failed to log study session.'),
-    });
+  load(): void {
+    this.refresh$.next();
   }
 
-  updateSession(id: number, req: SessionRequest): void {
-    this.sessionApi.update(id, req).subscribe({
-      next: (saved) => {
-        this.sessions.update((list) => list.map((s) => (s.id === id ? saved : s)));
-        this.toast.info('Session updated.');
-      },
-      error: () => this.toast.error('Failed to update study session.'),
-    });
+  prependSession(saved: StudySession): void {
+    this.sessions.update((list) => sortSessionsDesc([saved, ...list]));
   }
 
-  deleteSession(id: number): void {
-    this.sessionApi.delete(id).subscribe({
-      next: () => {
-        this.sessions.update((list) => list.filter((s) => s.id !== id));
-      },
-      error: () => this.toast.error('Failed to delete study session.'),
-    });
+  updateSession(id: number, req: SessionRequest, onDone?: () => void): void {
+    this.busyId.set(id);
+    this.error.set(null);
+    this.sessionApi
+      .update(id, req)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: (saved) => {
+          this.sessions.update((list) =>
+            sortSessionsDesc(list.map((s) => (s.id === id ? saved : s)))
+          );
+          this.busyId.set(null);
+          onDone?.();
+        },
+        error: () => {
+          this.error.set('Could not save changes. Check your values and try again.');
+          this.busyId.set(null);
+        },
+      });
+  }
+
+  deleteSession(id: number, onDone?: () => void): void {
+    this.busyId.set(id);
+    this.error.set(null);
+    this.sessionApi
+      .delete(id)
+      .pipe(takeUntilDestroyed(this.destroyRef))
+      .subscribe({
+        next: () => {
+          this.sessions.update((list) => list.filter((s) => s.id !== id));
+          this.busyId.set(null);
+          onDone?.();
+        },
+        error: () => {
+          this.error.set('Could not delete session. Please try again.');
+          this.busyId.set(null);
+          this.toast.error('Failed to delete study session.');
+        },
+      });
   }
 }

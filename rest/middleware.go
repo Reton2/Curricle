@@ -148,9 +148,10 @@ func resolveRequestHost(c *gin.Context) string {
 	return normalizeHost(c.Request.Host)
 }
 
-func etagMiddleware(etag string) gin.HandlerFunc {
+func etagMiddleware(baseTag string) gin.HandlerFunc {
 	return func(c *gin.Context) {
-		if etag != "" && c.Request.Method == http.MethodGet {
+		if baseTag != "" && c.Request.Method == http.MethodGet {
+			etag := `"` + strings.Trim(baseTag, `"`) + "-" + c.Request.URL.Path + `"`
 			c.Header("ETag", etag)
 			c.Header("Cache-Control", "public, max-age=60")
 			if c.GetHeader("If-None-Match") == etag {

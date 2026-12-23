@@ -12,9 +12,7 @@ export class CheckpointApiService {
     let params = new HttpParams();
     if (opts?.courseId) params = params.set('courseId', opts.courseId);
     if (opts?.objectiveId) params = params.set('objectiveId', opts.objectiveId);
-    return this.http
-      .get<{ logs: CheckpointLog[] }>(this.base, { params })
-      .pipe(map((r) => r.logs));
+    return this.http.get<{ logs: CheckpointLog[] }>(this.base, { params }).pipe(map((r) => r.logs));
   }
 
   create(req: CreateCheckpointRequest): Observable<CheckpointLog> {

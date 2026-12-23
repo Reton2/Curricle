@@ -1,16 +1,17 @@
 import { ChangeDetectionStrategy, Component, input } from '@angular/core';
 import { RouterLink } from '@angular/router';
+import { NgIcon } from '@ng-icons/core';
 import { IndexedResource } from '../../../core/api/models/curriculum.model';
+import { UiBadgeDirective, UiCardDirective, UiLinkDirective } from '../../../shared/ui';
 
 @Component({
   selector: 'app-resource-card',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
-  imports: [RouterLink],
+  imports: [RouterLink, NgIcon, UiBadgeDirective, UiCardDirective, UiLinkDirective],
+  host: { class: 'block h-full' },
   template: `
-    <article
-      class="flex h-full flex-col justify-between rounded-lg border border-[var(--rule-strong)] bg-[var(--surface)] p-4"
-    >
+    <article uiCard [strong]="true" class="flex h-full flex-col justify-between p-4">
       <div>
         <div class="flex items-center justify-between gap-2 text-xs text-[var(--ink-subtle)]">
           <span class="small-caps font-mono">{{ kindLabel() }}</span>
@@ -24,9 +25,13 @@ import { IndexedResource } from '../../../core/api/models/curriculum.model';
               [href]="url"
               target="_blank"
               rel="noopener noreferrer"
-              class="hover:text-[var(--accent)] hover:underline"
+              uiLink
+              [inlineIcon]="true"
+              [subtle]="true"
+              class="text-[var(--ink)]"
             >
-              {{ item().resource.title }} ↗
+              <span>{{ item().resource.title }}</span>
+              <ng-icon name="lucideArrowUpRight" class="text-sm" aria-hidden="true" />
             </a>
           } @else {
             {{ item().resource.title }}
@@ -45,7 +50,9 @@ import { IndexedResource } from '../../../core/api/models/curriculum.model';
           @for (u of item().used_by; track u.course_id) {
             <a
               [routerLink]="['/courses', u.course_slug]"
-              class="rounded bg-[var(--surface-muted)] px-2 py-0.5 text-[11px] text-[var(--ink-muted)] hover:text-[var(--accent)]"
+              uiBadge
+              tone="muted"
+              class="px-2 transition hover:text-[var(--accent)]"
             >
               {{ u.course_title }}
             </a>

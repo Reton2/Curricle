@@ -1,14 +1,16 @@
 import { ChangeDetectionStrategy, Component, computed, input, output } from '@angular/core';
+import { FormsModule } from '@angular/forms';
 import { ObjectiveStatus } from '../../../core/api/models/tracking.model';
+import { StatusDotComponent, StatusDotTone, UiInputDirective } from '../../../shared/ui';
 
-const STATUS_META: Record<ObjectiveStatus, { label: string; dot: string }> = {
-  todo: { label: 'To Do', dot: 'bg-stone-400' },
-  in_progress: { label: 'In Progress', dot: 'bg-amber-600' },
-  done: { label: 'Done', dot: 'bg-[var(--accent)]' },
-  review: { label: 'Needs Review', dot: 'bg-rose-600' },
+const STATUS_DOT_TONE: Record<ObjectiveStatus, StatusDotTone> = {
+  todo: 'neutral',
+  in_progress: 'warn',
+  done: 'ok',
+  review: 'danger',
 };
 
-const STATUS_LIST: Array<{ value: ObjectiveStatus; label: string }> = [
+const STATUS_LIST: ReadonlyArray<{ value: ObjectiveStatus; label: string }> = [
   { value: 'todo', label: 'To Do' },
   { value: 'in_progress', label: 'In Progress' },
   { value: 'done', label: 'Done' },
@@ -19,22 +21,23 @@ const STATUS_LIST: Array<{ value: ObjectiveStatus; label: string }> = [
   selector: 'app-objective-controls',
   standalone: true,
   changeDetection: ChangeDetectionStrategy.OnPush,
+  imports: [FormsModule, StatusDotComponent, UiInputDirective],
   template: `
     <div class="no-print flex flex-wrap items-center gap-2">
       <div class="relative inline-flex items-center">
-        <span
-          class="pointer-events-none absolute left-2.5 h-2 w-2 rounded-full transition-colors"
-          [class]="statusDot()"
-          aria-hidden="true"
-        ></span>
+        <app-status-dot
+          class="pointer-events-none absolute left-2.5 flex items-center"
+          [tone]="statusTone()"
+        />
         <select
-          [value]="status()"
-          (change)="onStatusChange($event)"
+          uiInput
+          [ngModel]="status()"
+          (ngModelChange)="onStatusChange($event)"
           aria-label="Lesson status"
-          class="h-8 w-[142px] cursor-pointer rounded-md border border-[var(--rule-strong)] bg-[var(--surface)] pr-7 pl-6 text-xs font-medium text-[var(--ink)] transition focus:border-[var(--accent)] focus:outline-none"
+          class="w-[136px] cursor-pointer pr-2 pl-6 font-medium"
         >
           @for (opt of statuses; track opt.value) {
-            <option [value]="opt.value">{{ opt.label }}</option>
+            <option [ngValue]="opt.value">{{ opt.label }}</option>
           }
         </select>
       </div>
@@ -52,6 +55,7 @@ const STATUS_LIST: Array<{ value: ObjectiveStatus; label: string }> = [
             type="button"
             (click)="selectConfidence(n)"
             [attr.aria-label]="'Confidence ' + n + ' of 5'"
+            [attr.aria-pressed]="confidence() === n"
             class="h-6 w-6 cursor-pointer rounded text-xs font-semibold tabular-nums transition"
             [class]="
               confidence() !== null && n <= (confidence() ?? 0)
@@ -72,10 +76,9 @@ export class ObjectiveControlsComponent {
   readonly changed = output<{ status: ObjectiveStatus; confidence: number | null }>();
 
   readonly statuses = STATUS_LIST;
-  readonly statusDot = computed(() => STATUS_META[this.status()]?.dot ?? 'bg-stone-400');
+  readonly statusTone = computed<StatusDotTone>(() => STATUS_DOT_TONE[this.status()] ?? 'neutral');
 
-  onStatusChange(ev: Event): void {
-    const val = (ev.target as HTMLSelectElement).value as ObjectiveStatus;
+  onStatusChange(val: ObjectiveStatus): void {
     this.changed.emit({ status: val, confidence: this.confidence() });
   }
 
