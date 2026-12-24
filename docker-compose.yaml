@@ -1,6 +1,6 @@
 services:
-  app:
-    build: .
+  curricle:
+    image: ghcr.io/reton2/curricle:latest
     container_name: curricle
     restart: unless-stopped
     environment:
