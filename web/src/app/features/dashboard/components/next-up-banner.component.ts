@@ -14,7 +14,7 @@ import { UiCardDirective } from '../../../shared/ui';
   template: `
     <a
       [routerLink]="['/courses', next().courseSlug]"
-      [fragment]="'week-' + next().week"
+      [fragment]="next().lessonId"
       uiCard
       [strong]="true"
       [accentEdge]="true"
@@ -51,7 +51,7 @@ import { UiCardDirective } from '../../../shared/ui';
       <span
         class="ui-link inline-flex shrink-0 items-center gap-1 self-start pr-8 text-xs font-semibold sm:self-center"
       >
-        <span>Open Week {{ next().week }}</span>
+        <span>Open Lesson</span>
         <ng-icon name="lucideArrowRight" class="text-xs" aria-hidden="true" />
       </span>
     </a>
