@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.2](https://github.com/Reton2/Curricle/compare/v0.6.1...v0.6.2) (2026-12-24)
+
+
+### Bug Fixes
+
+* do not log health ([#25](https://github.com/Reton2/Curricle/issues/25)) ([5cbb8fa](https://github.com/Reton2/Curricle/commit/5cbb8fafdee448657e64726710ef9fd33878f120))
+
 ## [0.6.1](https://github.com/Reton2/Curricle/compare/v0.6.0...v0.6.1) (2026-12-23)
 
 
