@@ -1,5 +1,12 @@
 # Changelog
 
+## [0.6.3](https://github.com/Reton2/Curricle/compare/v0.6.2...v0.6.3) (2026-12-24)
+
+
+### Bug Fixes
+
+* banner To Lesson ([#27](https://github.com/Reton2/Curricle/issues/27)) ([c957d97](https://github.com/Reton2/Curricle/commit/c957d9778974168bd89dc28025b9d94d8de5286f))
+
 ## [0.6.2](https://github.com/Reton2/Curricle/compare/v0.6.1...v0.6.2) (2026-12-24)
 
 
