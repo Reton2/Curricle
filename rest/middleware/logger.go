@@ -24,6 +24,10 @@ func ContextLogger(base zerolog.Logger) gin.HandlerFunc {
 		start := time.Now()
 		c.Next()
 
+		if c.Request.URL.Path == "/api/v1/health" && c.Writer.Status() < http.StatusBadRequest {
+			return
+		}
+
 		reqLogger.Info().
 			Int("status", c.Writer.Status()).
 			Int64("duration_ms", time.Since(start).Milliseconds()).
